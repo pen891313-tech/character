@@ -105,7 +105,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.4';
+const VER='0.5';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -510,15 +510,21 @@ function layout(n,mapIdx){const M=MAPS[mapIdx]||MAPS[0];const nl=M.ln||2;const s
   for(const y of J)for(const x of [.24,.76])mk('slime',x,y);mk('slime',.4,J[1]);mk('slime',.6,J[1]);
   for(const y of J)for(const x of [.33,.67])mk('wolf',x,y);
   mk('turtle',.45,J[0]);mk('turtle',.55,J[0]);mk('golem',.5,nl===2?.5:J[1]);
+  {/* 버프 몬스터 자리: 다른 몬스터·길에서 가장 먼 곳을 골라 양쪽에 똑같이 */const segD=(x,y)=>{let b=1e9;for(const tm of ['R','B'])for(const pl of paths[tm])for(let i=1;i<pl.length;i++){const a=pl[i-1],c=pl[i];const dx=c[0]-a[0],dy=c[1]-a[1];const q=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));b=Math.min(b,Math.hypot(x-a[0]-dx*q,y-a[1]-dy*q))}return b};
+   const pick=(ex)=>{let best=null,bs=-1;for(let x=.22;x<=.44;x+=.02)for(let y=.1;y<=.9;y+=.02){const px=W*x,py=H*y;let s=segD(px,py)*1.3;for(const m of mons.concat(ex))s=Math.min(s,dist(px,py,m.x,m.y));for(const r of rocks)s=Math.min(s,dist(px,py,r.x,r.y)+60);if(s>bs){bs=s;best={x:px,y:py}}}return best};
+   const a=pick([]);if(a){mons.push({type:'red',x:a.x,y:a.y});mons.push({type:'red',x:W-a.x,y:H-a.y})}const b=pick([]);if(b){mons.push({type:'blue',x:b.x,y:b.y});mons.push({type:'blue',x:W-b.x,y:H-b.y})}}
   rocks=rocks.filter(r=>mons.every(m=>dist(r.x,r.y,m.x,m.y)>r.r+140));
   return {W,H,top,bot,cy,base,fount,towers,paths,rocks,zones,lanes,nl,mons}}
 const TOWER_HP=n=>1300+150*n, BASE_HP=n=>2500+350*n;
-const MATCH_MS=12*60000, WAVE_MS=25000, MIN_CAP=170;
+const MATCH_MS=12*60000, WAVE_MS=20000, MIN_CAP=260;
 const MON={slime:{n:'슬라임',hp:400,d:25,cd:1.2,r:80,rad:28,spd:150,coin:40,resp:45000},wolf:{n:'늑대',hp:250,d:18,cd:1,r:70,rad:22,spd:220,coin:25,resp:60000},
   turtle:{n:'돌거북',hp:1500,d:45,cd:1.5,r:90,rad:44,spd:110,coin:120,resp:90000},golem:{n:'용암 골렘',hp:4000,d:120,cd:1.6,r:120,rad:75,spd:130,coin:200,resp:0}};
+/* 버프 몬스터: 잡은 사람에게 90초 버프, 그 사람을 처치하면 버프가 처치한 사람에게 옮겨가요 */
+MON.red={n:'불꽃 정령',hp:1300,d:40,cd:1.2,r:90,rad:38,spd:150,coin:60,resp:120000};MON.blue={n:'물빛 정령',hp:1300,d:35,cd:1.2,r:90,rad:38,spd:150,coin:60,resp:120000};
+const PB_MS=90000,PB_INFO={red:{ic:'🔥',n:'불꽃 정령 버프',d:'공격·스킬 피해 +15%, 영웅을 때리면 1초 동안 20% 느려짐'},blue:{ic:'💧',n:'물빛 정령 버프',d:'스킬 쿨타임 −20%, 이동 속도 +8%, 궁극기 게이지 +50% 빨리'}};
 MON.dummy={n:'허수아비',hp:2500,d:0,cd:9,r:0,rad:34,spd:140,coin:0,resp:2500};
-const MON_LIST=['slime','wolf','turtle','golem','dummy'];
-const MINI={m:{n:'방패병',hp:300,d:15,cd:1,r:70,spd:143,coin:15,rad:16},r:{n:'투창병',hp:200,d:20,cd:1.2,r:300,spd:143,coin:12,rad:14},c:{n:'대포 미니언',hp:700,d:40,cd:2,r:260,spd:130,coin:40,rad:22}};
+const MON_LIST=['slime','wolf','turtle','golem','dummy','red','blue'];
+const MINI={m:{n:'방패병',hp:300,d:15,cd:1,r:70,spd:143,coin:8,rad:16},r:{n:'투창병',hp:200,d:20,cd:1.2,r:300,spd:143,coin:6,rad:14},c:{n:'대포 미니언',hp:700,d:40,cd:2,r:260,spd:130,coin:25,rad:22}};
 const respawnSec=min=>Math.min(15,6+Math.floor(min));
 
 /* ===== 화면 (처음 화면 · 대기실 · 영웅 고르기 · 맵 투표 · 결과 · 관리자) ===== */
@@ -1112,7 +1118,8 @@ function stat(){const h=myHero(),inv=myInv(),bf=myP.bf,now=performance.now();con
   const firing=now-myP.aaAt<400;if(h.aa.selfSlow&&firing&&!acts.some(b=>b.noslow))spd*=1-h.aa.selfSlow;
   const stun=st[2]>nw,root=st[3]>nw||acts.some(b=>b.selfRoot)||(myP.aimRoot||0)>now;
   const cl=acts.find(b=>b.clone),cv=acts.find(b=>b.cleave);
-  return {spd:stun||root?0:spd,stun,root,atk:1+itemSum(inv,'atk')+sum('atk')+(abOn?ab[1]:0),as,rng:h.aa.r*(1+itemSum(inv,'rng')),cdr:itemSum(inv,'cdr'),crit:itemSum(inv,'crit'),exe:itemSum(inv,'exe'),
+  const pb=W_('pb')||{};const red=pb.red>nw,blue=pb.blue>nw;if(blue)spd*=1.08;
+  return {red,spd:stun||root?0:spd,stun,root,atk:(1+itemSum(inv,'atk')+sum('atk')+(abOn?ab[1]:0))*(red?1.15:1),as,rng:h.aa.r*(1+itemSum(inv,'rng')),cdr:Math.min(.6,itemSum(inv,'cdr')+(blue?.2:0)),crit:itemSum(inv,'crit'),exe:itemSum(inv,'exe'),
     pierce:acts.some(b=>b.pierce),clone:cl&&cl.clone,cleave:cv&&cv.cleave,vamp:sum('vamp'),touch:acts.find(b=>b.touch),noFight:inFount(myP.x,myP.y,myTeam())}}
 /* ---------- 조작 ---------- */
 function bindInput(){const cv=$('#game');
@@ -1148,6 +1155,7 @@ function flash(){if(isDead())return;if(recall)cancelRecall('점멸해서 귀환�
 
 /* ---------- 공격 ---------- */
 function hitEnt(id,d,kind,fx){{const bs=myHero().backstab;if(bs&&d>0&&id.startsWith('h:')){const o=others.get(id.slice(2));if(o){const ang=Math.atan2(myP.y-o.y,myP.x-o.x);let df=Math.abs(Math.atan2(Math.sin(ang-o.face),Math.cos(ang-o.face)));if(df>2){d*=1+bs;const q=performance.now();if(!hitEnt.bsT||q-hitEnt.bsT>600){hitEnt.bsT=q;pops.push({x:o.x,y:o.y-30,t:q,txt:'뒤치기!',c:'#e599f7',h:3,big:1,mine:1})}}}}}d=Math.round(d);if(d<=0&&!fx)return;const p=posOf(id);if(d<=0&&!id.startsWith('h:'))return;
+  if(id.startsWith('h:')&&d>0){const pb=W_('pb');if(pb&&pb.red>DB.now()&&!(fx&&fx.slow))fx=Object.assign({},fx||{},{slow:[.2,1]})}
   ev({t:'hit',to:id,d,k:kind,fx:fx||null,x:Math.round(myP.x),y:Math.round(myP.y)});
   if(p&&d>0){pops.push({x:p.x+R2(-10,10),y:p.y,t:performance.now(),txt:d,c:kind==='a'?'#fff':'#ffd43b',h:2.4,big:d>=120,mine:1});flashEnt(id);lastHitAt[id]=performance.now();sfx(d>=120?'heavy':'hit');if(d>=150)shake(.12)}
   if(myP.bf.W&&myP.bf.W.invis)myP.bf.W.until=0;
@@ -1352,7 +1360,9 @@ function trail(x1,y1,x2,y2,c){for(let i=0;i<=6;i++){const f=i/6;burst(x1+(x2-x1)
 function hostFx(f){if(f.k==='ma'){const m=monV[f.s];const q=posOf(f.to);if(m&&q){swing(m.x,m.y,Math.atan2(q.y-m.y,q.x-m.x),m.type==='golem'?'#ff6a00':'#ffffff');m.atk=performance.now()}return}
   if(f.k==='mslam'){const m=monV[f.s];if(m){boomFx(m.x,m.y,170,'#ff6a00','ignis');m.atk=performance.now()}return}
   if(f.k==='monk'){if(f.t==='golemUp'){msg('🌋 용암 골렘 등장!','맵 가운데에서 잡으면 팀 전체가 90초 동안 탑·기지 피해 +30%');return}
-    const ours=f.tm===myTeam();if(f.t==='golem')msg(ours?'🔥 우리 팀이 용암 골렘을 잡았어요!':'⚠️ 상대 팀이 용암 골렘을 잡았어요!',`${f.kn} · 90초 동안 ${ours?'우리':'상대'} 팀의 탑·기지 피해 +30%`);else feedMsg(`🐢 ${f.kn}님이 돌거북을 잡았어요 (60초 동안 받는 피해 −10%)`);return}
+    const ours=f.tm===myTeam();if(f.t==='red'||f.t==='blue'){const I=PB_INFO[f.t];feedMsg(`${I.ic} ${f.kn}님이 ${MON[f.t].n}을 잡았어요`);if(f.kn===(players[DB.uid]||{}).n)msg(`${I.ic} ${I.n} 획득!`,`90초 동안 ${I.d} · 죽으면 처치한 사람에게 넘어가요`);return}
+    if(f.t==='redSteal'||f.t==='blueSteal'){const k=f.t.replace('Steal','');const I=PB_INFO[k];feedMsg(`${I.ic} ${f.kn}님이 ${f.vn}님의 ${I.n}를 빼앗았어요!`);if(f.kn===(players[DB.uid]||{}).n)msg(`${I.ic} ${I.n}를 빼앗았어요!`,I.d);return}
+    if(f.t==='golem')msg(ours?'🔥 우리 팀이 용암 골렘을 잡았어요!':'⚠️ 상대 팀이 용암 골렘을 잡았어요!',`${f.kn} · 90초 동안 ${ours?'우리':'상대'} 팀의 탑·기지 피해 +30%`);else feedMsg(`🐢 ${f.kn}님이 돌거북을 잡았어요 (60초 동안 받는 피해 −10%)`);return}
   if(f.k==='det'){for(const v of f.vs||[]){const p=posOf('h:'+v);if(p)boomFx(p.x,p.y,90,'#94d82d')}return}
   if(f.k==='shut'){feedMsg(`💰 ${f.kn}님이 ${f.vn}님의 연속 처치를 끊었어요 (+${f.b})`);return}
   if(f.k==='msg'){if(f.tm===myTeam())toast(f.txt);return}
@@ -1618,7 +1628,11 @@ function animFor(h,K){const s=h[K];const mage=['마법사','지원가'].includes
 function playAnim(u,type,dur=380,loop=1){const m=G&&G.meshes.get(u);if(m)m.userData.anim={type,t0:performance.now(),dur,loop}}
 
 function monMesh(type){const T=THREE,g=new T.Group();const S_=(r,c,o)=>new T.Mesh(new T.SphereGeometry(r,qLv?14:7,qLv?10:5),mat(c,o));const add=(m,x=0,y=0,z=0)=>{m.position.set(x,y,z);g.add(m);return m};
-  if(type==='dummy'){const wood='#a47148',straw='#e9c46a';add(new T.Mesh(new T.CylinderGeometry(.07,.09,1.6,8),mat(wood)),0,.8,0);const bd=add(new T.Mesh(new T.CylinderGeometry(.34,.4,.75,12),mat(straw)),0,1.05,0);
+  if(type==='red'||type==='blue'){const c1=type==='red'?'#ff4d2e':'#339af0',c2=type==='red'?'#ffd43b':'#a5d8ff';const core=add(S_(.55,c1),0,1.3,0);core.material.emissive&&core.material.emissive.set(c1);if(core.material.emissiveIntensity!=null)core.material.emissiveIntensity=.6;
+    add(S_(.3,c2),0,1.95,0);for(const sx of [-1,1])add(S_(.18,c1),sx*.7,1.25,0);const halo=spr(c2,.9,2.6);halo.position.y=1.4;g.add(halo);
+    const orb=new T.Group();for(let i=0;i<4;i++){const s=spr(i%2?c1:c2,1,.5);const a=i*Math.PI/2;s.position.set(Math.cos(a)*.95,1.3,Math.sin(a)*.95);orb.add(s)}g.add(orb);g.userData.orb=orb;
+    const ring=flat(texRune(),c1,.6,2.6);ring.position.y=.06;g.add(ring);g.userData.ring=ring;g.userData.bounce=core}
+  else if(type==='dummy'){const wood='#a47148',straw='#e9c46a';add(new T.Mesh(new T.CylinderGeometry(.07,.09,1.6,8),mat(wood)),0,.8,0);const bd=add(new T.Mesh(new T.CylinderGeometry(.34,.4,.75,12),mat(straw)),0,1.05,0);
     add(new T.Mesh(new T.BoxGeometry(1.3,.1,.1),mat(wood)),0,1.25,0);for(const sx of [-1,1])add(S_(.13,straw),sx*.66,1.25,0);add(S_(.3,'#f4e3b5'),0,1.7,0);
     const tg=add(new T.Mesh(new T.RingGeometry(.12,.22,20),new T.MeshBasicMaterial({color:'#e03131',side:T.DoubleSide})),0,1.1,.41);const tg2=add(new T.Mesh(new T.CircleGeometry(.07,16),new T.MeshBasicMaterial({color:'#e03131',side:T.DoubleSide})),0,1.1,.415);
     add(new T.Mesh(new T.CylinderGeometry(.5,.55,.08,16),mat('#6b4423')),0,.04,0);g.userData.bounce=bd}
@@ -1637,13 +1651,15 @@ function renderMons(dt,t){const nw=performance.now();monV.forEach((m,i)=>{if(!m)
   const k=Math.min(1,dt*8);const ox=m.x,oy=m.y;m.x+=(m.tx-m.x)*k;m.y+=(m.ty-m.y)*k;m.mesh.position.set(m.x*K,0,m.y*K);
   const mv=Math.hypot(m.x-ox,m.y-oy);if(mv>.3)m.mesh.rotation.y=rotFor(Math.atan2(m.y-oy,m.x-ox));
   const b=m.mesh.userData.bounce;if(b){if(m.type==='slime'){const s=Math.sin(t*6+i);b.scale.set(1+s*.08,.8-s*.08,1+s*.08)}else b.position.y=1.6+Math.sin(t*2)*.05}
+  {const ud=m.mesh.userData;if(ud.orb){ud.orb.rotation.y=nw/500;ud.ring.rotation.z=nw/2200}}
   m.mesh.scale.setScalar(((flashU['o:'+i]&&nw-flashU['o:'+i]<140)?1.12:1));if(m.atk&&nw-m.atk<250)m.mesh.position.y=Math.sin((nw-m.atk)/250*Math.PI)*(m.type==='golem'?.6:.35)})}
 
-const BUFF_C={inv:'#e7f5ff',def:'#4dabf7',rage:'#ff2a2a',as:'#ff922b',ms:'#51cf66',pow:'#ffd43b',atk:'#ff6b6b',shield:'#a5d8ff',turtle:'#94a46a',golem:'#ff6a00'};
-const BUFF_I={inv:'✨',def:'🛡️',rage:'🩸',as:'⚔️',ms:'💨',pow:'⭐',atk:'💪',shield:'🔵',turtle:'🐢',golem:'🌋'};
+const BUFF_C={red:'#ff4d2e',blue:'#4dabf7',inv:'#e7f5ff',def:'#4dabf7',rage:'#ff2a2a',as:'#ff922b',ms:'#51cf66',pow:'#ffd43b',atk:'#ff6b6b',shield:'#a5d8ff',turtle:'#94a46a',golem:'#ff6a00'};
+const BUFF_I={red:'🔥',blue:'💧',inv:'✨',def:'🛡️',rage:'🩸',as:'⚔️',ms:'💨',pow:'⭐',atk:'💪',shield:'🔵',turtle:'🐢',golem:'🌋'};
 function buffsOf(u){const nw=performance.now(),dn=DB.now(),out=[];const b=buffU[u];if(b&&b.until>nw)out.push(b.kind);
   const ab=world&&world.ab&&world.ab[u];if(ab&&ab[2]>dn){if(ab[0])out.push('ms');if(ab[1])out.push('atk')}
   const sh=world&&world.sh&&world.sh[u];if(sh&&sh[1]>dn&&sh[0]>0)out.push('shield');
+  {const pb=world&&world.pb&&world.pb[u];if(pb){if(pb.red>dn)out.push('red');if(pb.blue>dn)out.push('blue')}}
   if(world&&world.tb&&world.tb[u]>dn)out.push('turtle');const tm=teamOf(u);if(world&&world.gb&&world.gb[tm]>dn)out.push('golem');return out}
 function buffVis(u,m,t){const ud=m.userData;const bs=buffsOf(u);const main=bs.find(k=>k!=='turtle'&&k!=='golem'&&k!=='shield')||bs[0];
   if(!ud.tmat){ud.tmat=ud.torso&&ud.torso.material;}
@@ -1737,7 +1753,7 @@ function drawOverlay(){const c=$('#ov').getContext('2d');c.clearRect(0,0,innerWi
   L.towers.forEach((t,i)=>{const hp=world.tw[i];if(!(hp>0))return;const [sx,sy,ok]=P(t.x,t.y,9);if(ok)hpBar(c,sx,sy,70,hp/TOWER_HP(NS()),t.tm==='R'?'#ff6b6b':'#4dabf7',7)});
   for(const t of ['R','B']){const hp=world.bs[t];const [sx,sy,ok]=P(L.base[t].x,L.base[t].y,8);if(ok){hpBar(c,sx,sy,120,hp/BASE_HP(NS()),t==='R'?'#ff6b6b':'#4dabf7',9);if(!baseOpen(t)){c.font='700 12px "Noto Sans KR"';c.fillStyle='#fff';c.textAlign='center';c.fillText('🛡 수호탑이 지키는 중',sx,sy-6)}}}
   // 미니언
-  monV.forEach(m=>{if(!m||m.dead)return;const hh={dummy:2.2,slime:1.4,wolf:1.4,turtle:1.8,golem:4.2}[m.type];const [sx,sy,ok]=P(m.x,m.y,hh);if(!ok)return;hpBar(c,sx,sy,m.type==='golem'?90:46,m.hp/m.mh,'#ffd43b',m.type==='golem'?7:4);if(m.type==='golem'||m.hp<m.mh){c.font='700 11px "Noto Sans KR"';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';c.strokeText(MON[m.type].n,sx,sy-5);c.fillStyle='#ffe8a3';c.fillText(MON[m.type].n,sx,sy-5)}});
+  monV.forEach(m=>{if(!m||m.dead)return;const hh={red:2.4,blue:2.4,dummy:2.2,slime:1.4,wolf:1.4,turtle:1.8,golem:4.2}[m.type];const [sx,sy,ok]=P(m.x,m.y,hh);if(!ok)return;hpBar(c,sx,sy,m.type==='golem'?90:46,m.hp/m.mh,'#ffd43b',m.type==='golem'?7:4);if(m.type==='golem'||m.type==='red'||m.type==='blue'||m.hp<m.mh){c.font='700 11px "Noto Sans KR"';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';c.strokeText(MON[m.type].n,sx,sy-5);c.fillStyle='#ffe8a3';c.fillText(MON[m.type].n,sx,sy-5)}});
   for(const m of minions.values()){const [sx,sy,ok]=P(m.x,m.y,2.2);if(ok&&m.hp<m.mh)hpBar(c,sx,sy,26,m.hp/m.mh,m.tm==='R'?'#ff8787':'#74c0fc',3)}
   // 영웅 이름 + 체력
   const drawHero=(u,x,y)=>{if(isDead(u)||!visibleHero(u))return;const h=HERO(u),[hp,mx]=hpOf(u);const [sx,sy,ok]=P(x,y,3.1*h.size*HS*((growU[u]&&growU[u].until>now)?growU[u].s:1));if(!ok)return;const tm=teamOf(u);
@@ -1834,7 +1850,7 @@ function drawMap(cv,big){if(!cv)return;const c=cv.getContext('2d'),w=cv.width,h=
   for(const t of ['R','B']){c.fillStyle=t==='R'?'#ff5d5d':'#4da3ff';c.beginPath();c.arc(L.base[t].x*sx,L.base[t].y*sy,7*R,0,7);c.fill()}
   for(const m of minions.values()){c.fillStyle=m.tm==='R'?'#ffa8a8':'#a5d8ff';c.fillRect(m.x*sx-R,m.y*sy-R,2*R,2*R)}
   {const pn=performance.now();for(const p of pings){const q=((pn-p.t0)%1000)/1000;c.strokeStyle=PING[p.k].c;c.lineWidth=2*R;c.globalAlpha=1-q;c.beginPath();c.arc(p.x*sx,p.y*sy,(4+q*12)*R,0,7);c.stroke();c.globalAlpha=1;c.font=`${12*R}px serif`;c.textAlign='center';c.fillText(PING[p.k].ic,p.x*sx,p.y*sy+4*R)}}
-  monV.forEach(m=>{if(!m||m.dead)return;c.fillStyle=m.type==='golem'?'#ff6a00':'#ffd43b';const r=(m.type==='golem'?5:2.5)*R;c.beginPath();c.arc(m.x*sx,m.y*sy,r,0,7);c.fill()});
+  monV.forEach(m=>{if(!m||m.dead)return;c.fillStyle=m.type==='golem'?'#ff6a00':m.type==='red'?'#ff4d2e':m.type==='blue'?'#4dabf7':'#ffd43b';const r=(m.type==='golem'?5:m.type==='red'||m.type==='blue'?4:2.5)*R;c.beginPath();c.arc(m.x*sx,m.y*sy,r,0,7);c.fill()});
   c.font=`700 ${big?13:9}px "Noto Sans KR"`;c.textAlign='center';
   for(const [u,o] of others)if(visibleHero(u)&&!isDead(u)){c.fillStyle=teamOf(u)==='R'?'#ff3b3b':'#2b8cff';c.beginPath();c.arc(o.x*sx,o.y*sy,4*R,0,7);c.fill();if(big){c.fillStyle='#fff';c.fillText(players[u]?.n||'',o.x*sx,o.y*sy-12)}}
   c.fillStyle='#fff';c.beginPath();c.arc(myP.x*sx,myP.y*sy,4.5*R,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=1.5;c.stroke();
@@ -1868,7 +1884,7 @@ function useCons(i){if(isDead())return;const c=(W_('cs')||[])[i];if(!c)return;
   if(c[0]==='recall')startRecall(true,i)}
 function toggleSet(){if(setOpen){setOpen=false;$('#setP')?.remove();return}setOpen=true;const p=document.createElement('div');p.className='panel';p.id='setP';document.body.appendChild(p);
   p.innerHTML=`<div class="card"><h2>설정</h2><p class="mlab">효과음</p><div class="tabs"><button data-snd="1" class="${SND?'on':''}">켜기</button><button data-snd="0" class="${SND?'':'on'}">끄기</button></div><p class="mlab">화질 (바닥의 공격 범위 표시는 어느 화질에서나 똑같이 보여요)</p><div class="tabs">${[['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']].map(([k,n])=>`<button data-q="${k}" class="${Q_===k?'on':''}">${n}</button>`).join('')}</div>
-   <div class="help">오른쪽 클릭: 이동 · 적을 오른쪽 클릭: 공격<br>A + 왼쪽 클릭: 가는 길의 적 공격 · S: 멈추기<br>Q W E: 스킬 (누르고 있으면 범위가 보이고, 떼면 마우스 쪽으로 나가요) · R: 궁극기 · D: 점멸<br>V: 마우스 위치에 ⚠️ 위험 신호 · G: 🙋 도움 신호 (우리 팀에게만 보여요)<br>Ctrl + Q/W/E/R: 스킬 레벨업 · 1 2: 소모품 · B: 귀환 (6초, 맞으면 취소) · P: 상점 · M: 큰 지도 · Tab: 점수판 · Space: 화면 돌아오기<br>항복 투표: Y 찬성 · N 반대</div>
+   <div class="help">오른쪽 클릭: 이동 · 적을 오른쪽 클릭: 공격<br>A + 왼쪽 클릭: 가는 길의 적 공격 · S: 멈추기<br>Q W E: 스킬 (누르고 있으면 범위가 보이고, 떼면 마우스 쪽으로 나가요) · R: 궁극기 · D: 점멸<br>V: 마우스 위치에 ⚠️ 위험 신호 · G: 🙋 도움 신호 (우리 팀에게만 보여요)<br>🔥 불꽃 정령: 90초 동안 피해 +15%, 맞힌 영웅을 느리게 · 💧 물빛 정령: 90초 동안 쿨타임 −20%, 이동 +8%, 궁극기 빨리 · 버프를 가진 사람을 처치하면 버프를 빼앗아요<br>Ctrl + Q/W/E/R: 스킬 레벨업 · 1 2: 소모품 · B: 귀환 (6초, 맞으면 취소) · P: 상점 · M: 큰 지도 · Tab: 점수판 · Space: 화면 돌아오기<br>항복 투표: Y 찬성 · N 반대</div>
    <div class="row" style="margin-top:12px"><button id="sc_">계속하기</button><button id="sur_">🏳️ 항복 투표 열기</button><button class="red" id="sq">방 나가기</button></div></div>`;
   $$('[data-snd]').forEach(b=>b.onclick=()=>{SND=b.dataset.snd==='1';try{localStorage.setItem('tb-snd',SND?'1':'0')}catch(e){}audioUnlock();if(SND)sfx('kill');toggleSet();toggleSet()});
   $$('[data-q]').forEach(b=>b.onclick=()=>{Q_=b.dataset.q;try{localStorage.setItem('tb-q',Q_)}catch(e){}qLv=Q_==='low'?0:Q_==='mid'?1:2;applyQ();toggleSet();toggleSet()});
@@ -1881,7 +1897,7 @@ function startSim(){if(simT||!meta||meta.st!=='play')return;
   const init=()=>({t0:meta.t0,tw:L_().towers.map(()=>TOWER_HP(NS())),bs:{R:BASE_HP(NS()),B:BASE_HP(NS())},h:{},g:{},inv:{},cs:{},sl:{},sp:{},ug:{},st:{},sh:{},kb:{},rs:{},ks:{},fx:[],kf:[],m:'',sup:{R:L_().lanes.map(()=>0),B:L_().lanes.map(()=>0)},ab:{},dk:{},pk:[],sv:{},xh:{}});
   S=null;evSeen=new Set();lastPub={};
   DB.get(R_('world')).then(w=>{S=w&&w.t0?{...init(),...w}:init();for(const k of ['h','g','inv','cs','sl','sp','ug','st','sh','kb','rs','ks','ab','dk','sv','xh'])S[k]=S[k]||{};S.pk=S.pk||[];S.svCd={};S.fx=S.fx||[];S.kf=S.kf||[];
-    initMons(w);S.tb=S.tb||{};S.gb=S.gb||{};S.mins=[];S.bf={};S.lh={};S.streak={};S.dot={};S.guardCd={};S.rezCd={};S.lastHit={};S.ci={};S.tAg={};S.tCd={};S.tTg={};S.bacc={};S.gt=0;S.ptMin=Math.max(0,Math.floor((DB.now()-S.t0)/60000));S.nid=1;S.wv=S.t0+6000;S.erupt=null;
+    initMons(w);S.pb=S.pb||{};S.tb=S.tb||{};S.gb=S.gb||{};S.mins=[];S.bf={};S.lh={};S.streak={};S.dot={};S.guardCd={};S.rezCd={};S.lastHit={};S.ci={};S.tAg={};S.tCd={};S.tTg={};S.bacc={};S.gt=0;S.ptMin=Math.max(0,Math.floor((DB.now()-S.t0)/60000));S.nid=1;S.wv=S.t0+6000;S.erupt=null;
     if(w&&w.m){const s=w.m;for(let i=0;i+12<=s.length;i+=12){const tc=TYPEC.indexOf(s[i+3]);const type='mrc'[Math.floor(tc/2)%3];S.mins.push({id:S.nid++,tm:tc%2?'B':'R',type,sup:tc>=6,x:parseInt(s.substr(i+4,3),36),y:parseInt(s.substr(i+7,3),36),hp:parseInt(s.substr(i+10,2),36)*2,ln:(()=>{const y=parseInt(s.substr(i+7,3),36);let b=0,bd=1e9;L_().lanes.forEach((ly,j)=>{if(Math.abs(ly-y)<bd){bd=Math.abs(ly-y);b=j}});return b})(),wp:2,cd:0})}}
     while(S.wv<DB.now())S.wv+=WAVE_MS;
     simLast=performance.now();simT=makeTicker(50,simStep);pubT=makeTicker(160,publish);
@@ -1940,7 +1956,7 @@ function dmgHero(v,d,from,kind,fx,ax,ay){const now=DB.now();const h=S.h[v];if(!h
     if(fx.kb&&pos[v]&&ax!=null){const dx=pos[v].x-ax,dy=pos[v].y-ay,dd=Math.hypot(dx,dy)||1;S.kb[v]=[Math.round(pos[v].x+dx/dd*fx.kb),Math.round(pos[v].y+dy/dd*fx.kb),now]}}
   if(itemSum(inv,'guard')&&h[0]>0&&h[0]<h[1]*.5&&(S.guardCd[v]||0)<now){S.sh[v]=[200,now+3000];S.guardCd[v]=now+40000}
   if(h[0]<=0){if(itemSum(inv,'rez')&&(S.rezCd[v]||0)<now){h[0]=h[1]*.3;h[3]=now+1000;S.rezCd[v]=now+120000;S.fx.push({k:'rez',to:v,at:now});return}killHero(v,from)}}
-function killHero(v,from){const now=DB.now();const h=S.h[v];h[0]=0;for(const m of S.mo||[])if(m.tgt===v){m.tgt=null;m.ret=1}const mins=(now-S.t0)/60000;h[2]=now+respawnSec(mins)*1000;S.ks[v].d++;delete S.sh[v];S.st[v]=[0,0,0,0];
+function killHero(v,from){const now=DB.now();const h=S.h[v];h[0]=0;{const pb=S.pb[v];if(pb){for(const k of ['red','blue'])if(pb[k]>now){if(isPl(from)&&from!==v){S.pb[from]=S.pb[from]||{};S.pb[from][k]=Math.max(S.pb[from][k]||0,now+Math.max(30000,pb[k]-now));S.fx.push({k:'monk',t:k+'Steal',kn:players[from]?.n||'',vn:players[v]?.n||'',tm:pTeam(from),at:now})}}delete S.pb[v]}}for(const m of S.mo||[])if(m.tgt===v){m.tgt=null;m.ret=1}const mins=(now-S.t0)/60000;h[2]=now+respawnSec(mins)*1000;S.ks[v].d++;delete S.sh[v];S.st[v]=[0,0,0,0];
   const lh=S.lh[v]||{};if(!isPl(from)){let best=null,bt=0;for(const [u,t] of Object.entries(lh))if(now-t<5000&&t>bt&&pTeam(u)!==pTeam(v)){bt=t;best=u}from=best}
   const vs=S.streak[v]||0;S.streak[v]=0;
   if(from&&isPl(from)){S.ks[from].k++;const bounty=100+Math.min(300,Math.max(0,vs-1)*50);giveG(from,bounty);if(vs>=3)S.fx.push({k:'shut',kn:players[from]?.n||'',vn:players[v]?.n||'',b:bounty,at:now});S.streak[from]=(S.streak[from]||0)+1;
@@ -1954,7 +1970,7 @@ function dmgTower(i,d,from){if(S.tw[i]<=0)return;if(isPl(from)&&(S.gb[pTeam(from
 function dmgBase(t,d,from){if(!L_().towers.some((tw,i)=>tw.tm===t&&S.tw[i]<=0))return;if(S.bs[t]<=0)return;if(isPl(from)&&(S.gb[pTeam(from)]||0)>DB.now())d*=1.3;
   if(isPl(from)){d*=.5*(1+itemSum(S.inv[from],'siege'));S.ks[from].ds=(S.ks[from].ds||0)+d;S.bacc[from]=(S.bacc[from]||0)+d;if(S.bacc[from]>=100){const n=Math.floor(S.bacc[from]/100);S.bacc[from]-=n*100;giveG(from,n*5)}}
   S.bs[t]-=d;if(S.bs[t]<=0){S.bs[t]=0;endMatch(t==='R'?'B':'R','상대 기지를 부쉈어요')}}
-function spawnWave(){const n=NS(),s=SC(n);const per=n<=5?3:n<=10?4:5;const el=DB.now()-S.t0;
+function spawnWave(){const n=NS(),s=SC(n);const per=n<=5?5:n<=10?6:7;const el=DB.now()-S.t0;
   const nl=L_().lanes.length;const perL=Math.max(2,per+(nl===1?2:nl===3?-1:0));if(!S.sup.R||S.sup.R.length!==nl)S.sup={R:L_().lanes.map(()=>0),B:L_().lanes.map(()=>0)};
   for(const tm of ['R','B'])for(let ln=0;ln<nl;ln++){const both=S.sup[tm].every(x=>x);const sup=S.sup[tm][ln]||both;
     const types=[];for(let i=0;i<perL;i++)types.push(i===perL-1?'r':i===perL-2&&perL>3?'r':'m');if(el>=7*60000||both)types.push('c');
@@ -1970,7 +1986,7 @@ function simStep(){if(!S||!meta||meta.st!=='play')return;
   const mn=Math.floor(el/60000);if(mn>S.ptMin){S.ptMin=mn;for(const u in S.h){const h=S.h[u];const nm=maxHP(u);if(!(h[2]>now))h[0]+=nm-h[1];h[1]=nm}for(const u in S.sp){const sl=S.sl[u];if(sl[0]>=3&&sl[1]>=3&&sl[2]>=3&&sl[3]>=2){S.xh=S.xh||{};S.xh[u]=(S.xh[u]||0)+1;const h=S.h[u];h[1]=maxHP(u);h[0]+=60}else S.sp[u]++}}
   for(const u in S.h){if(!isPl(u))continue;const h=S.h[u];
     if(h[2]&&h[2]<=now){h[2]=0;h[1]=maxHP(u);h[0]=h[1];h[3]=now+2000;S.rs[u]=now;continue}if(h[2]>now)continue;
-    S.ug[u]=Math.min(100,(S.ug[u]||0)+dt*(1+itemSum(S.inv[u],'ult'))*(meta.prac?5:1));
+    S.ug[u]=Math.min(100,(S.ug[u]||0)+dt*(1+itemSum(S.inv[u],'ult')+((S.pb[u]&&S.pb[u].blue>now)?.5:0))*(meta.prac?5:1));
     const p=pos[u];if(p){const f=L_().fount[pTeam(u)],ef=L_().fount[pTeam(u)==='R'?'B':'R'];if(dist(p.x,p.y,f.x,f.y)<f.r+10)h[0]=Math.min(h[1],h[0]+h[1]*.15*dt);if(dist(p.x,p.y,ef.x,ef.y)<ef.r+60){dmgHero(u,h[1]*.3*dt,null,'s');if(!S.fq||now-S.fq>400){S.fq=now;S.fx.push({k:'ts',s:pTeam(u)==='R'?101:100,to:'h:'+u,at:now})}}
       for(const z of L_().zones)if(z.k==='lava'&&dist(p.x,p.y,z.x,z.y)<z.r)dmgHero(u,40*dt,null,'s')}
     const rg=itemSum(S.inv[u],'regen');if(rg&&now-(S.lastHit[u]||0)>3000)h[0]=Math.min(h[1],h[0]+h[1]*rg*dt);
@@ -2017,7 +2033,7 @@ function checkSur(tm){const sv=S.sv[tm];if(!sv||sv.done)return;const now=DB.now(
 /* ---------- 중립 몬스터 (방장 컴퓨터가 계산) ---------- */
 function initMons(w){const Lx=L_();S.mo=[];const sz=NS();
   for(const sp of Lx.mons){const T=MON[sp.type];const n=sp.type==='wolf'?3:1;for(let j=0;j<n;j++){const ox=n>1?Math.cos(j*2.1)*55:0,oy=n>1?Math.sin(j*2.1)*55:0;
-    const mh=Math.round(sp.type==='golem'?T.hp+300*sz:T.hp*SC(sz));S.mo.push({type:sp.type,hx:sp.x+ox,hy:sp.y+oy,x:sp.x+ox,y:sp.y+oy,hp:mh,mh,dead:1,resp:S.t0+(sp.type==='golem'?240000:30000),pack:sp.x+'_'+sp.y,cd:0,hits:0,hb:{}})}}
+    const mh=Math.round(sp.type==='golem'?T.hp+300*sz:T.hp*SC(sz));S.mo.push({type:sp.type,hx:sp.x+ox,hy:sp.y+oy,x:sp.x+ox,y:sp.y+oy,hp:mh,mh,dead:1,resp:S.t0+(sp.type==='golem'?240000:sp.type==='red'||sp.type==='blue'?60000:30000),pack:sp.x+'_'+sp.y,cd:0,hits:0,hb:{}})}}
   if(meta.prac){const b=Lx.base.R,ly=Lx.lanes[0],tx=b.x+700;const spots=[[tx,ly-90],[tx+160,ly+40],[tx+60,ly+170],[tx+330,ly-30]];
     for(const [x,y] of spots){const mh=2500;S.mo.push({type:'dummy',hx:x,hy:y,x,y,hp:mh,mh,dead:0,resp:0,pack:'d'+x,cd:0,hits:0,hb:{}})}
     S.mo.push({type:'dummy',hx:tx+520,hy:ly+60,x:tx+520,y:ly+60,hp:2500,mh:2500,dead:0,resp:0,pack:'dm',cd:0,hits:0,hb:{},mv:1})}
@@ -2029,6 +2045,7 @@ function dmgMon(m,d,from){if(m.dead)return;const now=DB.now();if(isPl(from)&&!m.
     if(helpers.length){giveG(from,Math.round(coin*.6));const each=Math.max(1,Math.round(coin*.4/helpers.length));for(const u of helpers)giveG(u,each)}else giveG(from,coin);
     if(m.type==='turtle'){S.tb[from]=now+60000;S.fx.push({k:'monk',t:'turtle',kn:players[from]?.n||'',tm,at:now})}
     if(m.type==='golem'){S.gb[tm]=now+90000;S.fx.push({k:'monk',t:'golem',kn:players[from]?.n||'',tm,at:now})}
+    if(m.type==='red'||m.type==='blue'){S.pb[from]=S.pb[from]||{};S.pb[from][m.type]=now+PB_MS;S.fx.push({k:'monk',t:m.type,kn:players[from]?.n||'',tm,at:now})}
     m.hb={}}}
 function monFount(p){const L=L_();for(const tm of ['R','B']){const f=L.fount[tm];if(f&&dist(p.x,p.y,f.x,f.y)<f.r+40)return 1}return 0}
 function monStep(dt,now){for(let i=0;i<S.mo.length;i++){const m=S.mo[i];const T=MON[m.type];
