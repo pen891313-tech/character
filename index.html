@@ -122,7 +122,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.14';
+const VER='0.15';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -695,7 +695,12 @@ function renderSpecWait(){ui(`<div class="screen"><div class="card"><h2>👁 ${c
   ${meta.st==='end'?mvpCards(meta.stats,meta.win)+scoreTable(meta.stats,meta.win):''}${specPanel()}<div class="row" style="margin-top:10px"><button id="out">관리자 화면으로</button></div></div></div>`);$('#out').onclick=()=>{SPEC=false;adminHome()};bindKick()}
 async function joinRoom(c){const m=await DB.get(`tb/rooms/${c}/meta`);if(!m){toast('없는 방이에요');return}
   code=c;const me=await DB.get(R_('players/'+DB.uid));
-  if(!me){if(m.st!=='lobby'){toast('이미 경기가 시작된 방이에요');code=null;return}
+  if(!me){if(m.st!=='lobby'){
+      /* 튕긴 친구 다시 들어오기: 같은 이름 + 6초 넘게 연결이 끊긴 자리를 이어받아요 */
+      const ps=(await DB.get(R_('players')))||{};const nm_=(myName||'').trim();const old=Object.entries(ps).find(([u,p])=>p&&(p.n||'').trim()===nm_&&u!==DB.uid);
+      if(!old){toast('이미 경기가 시작된 방이에요. 튕겼다면 전에 쓰던 이름 그대로 넣어 주세요');code=null;return}
+      if(DB.now()-(old[1].hb||0)<6000){toast('같은 이름의 친구가 아직 접속해 있어요');code=null;return}
+      await DB.set(R_('players/'+DB.uid),{...old[1],hb:DB.now(),rc:old[0]});await DB.set(R_('players/'+old[0]),null);await DB.set(R_('p/'+old[0]),null);toast('다시 들어왔어요! 하던 경기를 이어서 해요');enterRoom();return}
     const ps=(await DB.get(R_('players')))||{};const cnt={R:0,B:0};for(const p of Object.values(ps))if(p.t)cnt[p.t]++;
     if(cnt.R>=m.sz&&cnt.B>=m.sz){toast('방이 꽉 찼어요');code=null;return}
     await DB.set(R_('players/'+DB.uid),{n:myName,t:cnt.R<=cnt.B&&cnt.R<m.sz?'R':cnt.B<m.sz?'B':'R',h:'',r:0,hb:DB.now()})}
@@ -1521,6 +1526,7 @@ function hostFx(f){if(f.k==='ma'){const m=monV[f.s];const q=posOf(f.to);if(m&&q)
     let title,sub;if(f.mk>=2){title=f.mk>=5?'펜타 킬!!':MK[f.mk];sub=sl?`${sl} (${f.n}연속 처치)`:`${f.kn}님이 ${f.vn}님까지 처치했어요`}else if(f.fb&&f.n<3){title='첫 번째 처치!';sub=`${f.kn}님이 ${f.vn}님을 가장 먼저 처치했어요`}else{title=sl;sub=`${f.n}연속 처치 · 처치하면 큰 현상금!`}
     announce(title,sub,f.tm,f.h,f.n>=5||f.mk>=3?2:1);return}
   if(f.k==='msg'){if(f.tm===myTeam())toast(f.txt);return}
+  if(f.k==='rc'){feedMsg(f.t);return}
   if(f.k==='ts'){const t=f.s<100?L.towers[f.s]:L.base[f.s===100?'R':'B'];const q=posOf(f.to);if(t&&q)projs.push({hid:'tower',x:t.x,y:t.y,tgt:f.to,spd:900,c:f.s<100?(t.tm==='R'?'#ff8787':'#74c0fc'):'#ffe066',life:2,big:1})}
   if(f.k==='mr'){const m=minions.get(f.s);const q=posOf(f.to);if(m&&q)projs.push({hid:'minion',x:m.x,y:m.y,tgt:f.to,spd:700,c:m.tm==='R'?'#ffa8a8':'#a5d8ff',life:2})}
   if(f.k==='tdown'){const t=L.towers[f.s];if(t){burst(t.x,t.y,'#ffd43b',40);msg(t.tm===myTeam()?'우리 탑이 부서졌어요':'상대 탑을 부쉈어요!',t.tm===myTeam()?'그 길로 상대 강화 미니언이 나와요':'그 길로 우리 강화 미니언이 나와요')}}
@@ -2001,7 +2007,7 @@ function paintSpecPl(){const p=$('#specpl');if(!p||p.classList.contains('hidden'
   $$('[data-fol]').forEach(a=>a.onclick=e=>{e.preventDefault();specFollow=specFollow===a.dataset.fol?null:a.dataset.fol;paintSpecPl()});bindKick()}
 function drawSpecHud(){const nw=DB.now();const b=$('#spP');if(b)b.textContent=meta.pz&&meta.pz.on?'▶ 계속하기':'⏸ 일시정지';drawMap($('#mini'));const bm=$('#bigmap');bm.classList.toggle('hidden',!bigMap);if(bigMap)drawMap(bm,1);if(scoreOpen)drawScore();
   if(!drawSpecHud.t||performance.now()-drawSpecHud.t>2000){drawSpecHud.t=performance.now();paintSpecPl()}}
-function buildHud(){if(SPEC){buildSpecHud();return}$('#hud').innerHTML=`<div id="top"><span class="sR" id="kR">0</span><span class="tw" id="twR"></span><span class="tm" id="tm">0:00</span><span class="tw" id="twB"></span><span class="sB" id="kB">0</span></div>
+function buildHud(){if(SPEC){buildSpecHud();return}buildHud.hid=(players[DB.uid]||{}).h;$('#hud').innerHTML=`<div id="top"><span class="sR" id="kR">0</span><span class="tw" id="twR"></span><span class="tm" id="tm">0:00</span><span class="tw" id="twB"></span><span class="sB" id="kB">0</span></div>
   <div id="feed"></div><div id="msg"></div><div id="sur" class="hidden pe"></div>
   <div id="bar" class="pe"><div class="me"><div class="nm" id="mnm"></div><div class="hp"><i id="mhp"></i><u id="mhpt"></u></div><div class="ug"><i id="mug"></i></div><div class="mlab" id="mug2" style="font-size:11px"></div></div>
    <div class="sks" id="sks"></div><div><div class="inv" id="inv"></div></div><div style="text-align:center"><div class="coins" id="coin">0</div><button id="shopB" style="min-height:28px;padding:0 10px;font-size:12px">상점 P</button><br><button id="recB" style="min-height:28px;padding:0 10px;font-size:12px;margin-top:4px">귀환 B</button></div></div>
@@ -2026,7 +2032,7 @@ function lvDiff(K,l0,l1){const s0=myHero()[K];const a=skAt(s0,K,l0),b=skAt(s0,K,
   return out.length?out:[esc(upText(s0,K))]}
 let hudSL=null;
 function lvPopup(K,lv){const el=document.createElement('div');el.className='lvpop';const h=myHero();el.innerHTML=`<b>${K} ${esc(h[K].n)} ${lv}레벨!</b><br>${lvDiff(K,lv-1,lv).join('<br>')}`;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),3200);setTimeout(()=>el.remove(),3800);sfx('kill',.6)}
-function drawHud(){const now=performance.now();if(now-hudAt<100)return;hudAt=now;if(!world)return;const nw=DB.now();
+function drawHud(){const now=performance.now();if(now-hudAt<100)return;hudAt=now;if(!world)return;if(!SPEC&&players[DB.uid]&&players[DB.uid].h&&buildHud.hid!==players[DB.uid].h){buildHud();hudKey=''}const nw=DB.now();
   const el=(meta.t0?nw-meta.t0:0);const t=Math.max(0,el);const left=Math.max(0,MATCH_MS-t);$('#tm').textContent=el<0?`시작 ${Math.ceil(-el/1000)}`:`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;
   const kills={R:0,B:0};for(const [u,s] of Object.entries(world.ks||{}))if(teamOf(u))kills[teamOf(u)]+=s.k||0;$('#kR').textContent=kills.R;$('#kB').textContent=kills.B;
   const tw=tm=>L.towers.map((x,i)=>x.tm===tm?(world.tw[i]>0?'■':'□'):'').join('');$('#twR').textContent='탑 '+tw('R');$('#twB').textContent=tw('B')+' 탑';
@@ -2120,7 +2126,11 @@ const simLv=()=>clamp(Math.floor((DB.now()-S.t0)/60000)+1,1,13);
 /* 레벨: 1분마다 오르고, 처치하면 3초·도움 1초씩 빨라져요 (최대 60초 앞당김) */
 const lvOf=u=>clamp(Math.floor((DB.now()-S.t0+((S.lb&&S.lb[u])||0))/60000)+1,1,13);
 function maxHP(u){const h=HERO(u);return Math.round(h.hp*(1+.05*(lvOf(u)-1))+itemSum(S.inv[u],'hp')+((S.xh&&S.xh[u])||0)*60)}
-function ensurePl(u){if(S.h[u])return;const mx=maxHP(u);S.h[u]=[mx,mx,0,0];S.g[u]=meta.prac?3000:300;S.inv[u]=[];S.cs[u]=[];S.sl[u]=[1,1,1,1];S.sp[u]=meta.prac?6:0;S.ug[u]=0;S.ks[u]={k:0,d:0,a:0,dh:0,ds:0,g:300}}
+/* 다시 들어온 친구: 전에 쓰던 자리의 체력·코인·아이템·점수를 새 연결로 옮겨요 */
+function migrateRc(u){const old=players[u]&&players[u].rc;if(!old||!S||S.h[u]||!S.h[old])return false;for(const k in S){const o=S[k];if(o&&typeof o==='object'&&!Array.isArray(o)&&Object.prototype.hasOwnProperty.call(o,old)){o[u]=o[old];delete o[old]}}
+  for(const k of ['tt','lh'])if(S[k])for(const v in S[k]){if(S[k][v]===old)S[k][v]=u;else if(S[k][v]&&typeof S[k][v]==='object'&&S[k][v][old]!=null){S[k][v][u]=S[k][v][old];delete S[k][v][old]}}
+  S.fx.push({k:'rc',t:`🔌 ${players[u].n}님이 다시 들어왔어요`,at:DB.now()});return true}
+function ensurePl(u){if(S.h[u])return;if(migrateRc(u))return;const mx=maxHP(u);S.h[u]=[mx,mx,0,0];S.g[u]=meta.prac?3000:300;S.inv[u]=[];S.cs[u]=[];S.sl[u]=[1,1,1,1];S.sp[u]=meta.prac?6:0;S.ug[u]=0;S.ks[u]={k:0,d:0,a:0,dh:0,ds:0,g:300}}
 const giveG=(u,n)=>{if(!S.g[u]&&S.g[u]!==0)return;S.g[u]+=n;S.ks[u].g=(S.ks[u].g||0)+n};
 function hostEv(e){const u=e.by;if(!isPl(u))return;ensurePl(u);const now=DB.now();const dead=S.h[u][2]>now;
   if(e.t==='revive'){if(dead||HERO(u).id!=='sera')return;const names=[];const deadL=Object.keys(S.h).filter(v=>v!==u&&isPl(v)&&pTeam(v)===pTeam(u)&&S.h[v][2]>now).sort((a,b)=>S.h[b][2]-S.h[a][2]).slice(0,2);for(const v of deadL){const h=S.h[v];if(h[2]>now){h[2]=0;h[0]=Math.round(h[1]*.5);h[3]=now+1500;S.kb[v]=[Math.round(+e.x+R2(-60,60)),Math.round(+e.y+R2(-60,60)),now];names.push(players[v]?.n||'')}}
@@ -2208,6 +2218,7 @@ function spawnWave(){const n=NS(),s=SC(n);const per=n<=5?5:n<=10?6:7;const el=DB
 function shiftTs(o,d,from,depth=0){if(!o||depth>4)return;for(const k in o){const v=o[k];if(typeof v==='number'){if(v>1e12&&v<from+4e9&&v>from-4e9)o[k]=v+d}else if(v&&typeof v==='object')shiftTs(v,d,from,depth+1)}}
 function simStep(){if(!S||!meta||meta.st!=='play')return;
   if(meta.pz&&meta.pz.on){if(!S.pauseFrom)S.pauseFrom=DB.now();simLast=performance.now();return}
+  for(const u in players)if(players[u]&&players[u].rc&&!S.h[u])migrateRc(u);
   if(S.pauseFrom){const d=DB.now()-S.pauseFrom,f=S.pauseFrom;S.pauseFrom=0;shiftTs(S,d,f);DB.update(R_('meta'),{t0:(meta.t0||0)+d})}const pn=performance.now();const dt=Math.min(.1,(pn-simLast)/1000);simLast=pn;const now=DB.now();const el=now-S.t0;
   for(const u in players)if(players[u].t&&players[u].h)ensurePl(u);
   if(el<0){return}
