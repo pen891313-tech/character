@@ -123,7 +123,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.24';
+const VER='0.25';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -705,7 +705,7 @@ function home(){clearSubs();stopHost();stopGame();code=null;meta=null;players={}
     $$('#rl [data-c]').forEach(b=>b.onclick=async()=>{if(!nm())return;try{await joinRoom(b.dataset.c)}catch(e){toast(why(e))}})},()=>{}))}
 
 async function createRoom(sz){let c;for(let i=0;i<20;i++){c=String(1000+Math.floor(Math.random()*9000));const m=await DB.get(`tb/rooms/${c}/meta`);if(!m)break}
-  code=c;await DB.set(R_('meta'),{host:DB.uid,sz,st:'lobby',at:DB.now()});
+  code=c;await DB.set(R_('meta'),{host:DB.uid,sz,st:'lobby',at:DB.now(),ver:VER});
   await DB.set(R_('players/'+DB.uid),{n:myName,t:'R',h:'',r:0,hb:DB.now()});
   await DB.set(`tb/index/${c}`,{n:myName,sz,st:'lobby',cnt:1,at:DB.now()});
   enterRoom()}
@@ -723,6 +723,7 @@ function bindKick(){$$('[data-kick]').forEach(b=>b.onclick=()=>kickPl(b.dataset.
 function renderSpecWait(){ui(`<div class="screen"><div class="card"><h2>👁 ${code}번 방 관전 중</h2><p class="mlab">지금 단계: ${({lobby:'대기실',pick:'영웅 고르기',vote:'맵 투표',end:'결과'})[meta.st]||meta.st} · 경기가 시작되면 전체 맵이 보여요</p>
   ${meta.st==='end'?mvpCards(meta.stats,meta.win)+scoreTable(meta.stats,meta.win):''}${specPanel()}<div class="row" style="margin-top:10px"><button id="tkH" class="blue">${meta.host===DB.uid?'💻 이 컴퓨터가 계산 중':'💻 이 컴퓨터가 계산 맡기 (렉 줄이기)'}</button><button id="out">관리자 화면으로</button></div></div></div>`);$('#out').onclick=()=>leaveRoom(true);$('#tkH').onclick=takeHost;bindKick()}
 async function joinRoom(c){const m=await DB.get(`tb/rooms/${c}/meta`);if(!m){toast('없는 방이에요');return}
+  if(m.ver&&m.ver!==VER){alert(`방을 만든 컴퓨터는 버전 ${m.ver}, 이 컴퓨터는 버전 ${VER}이에요.\n버전이 다르면 규칙이 다르게 돌아가요. 낮은 버전 컴퓨터에서 Ctrl+F5(새로고침)를 눌러 주세요.`)}
   code=c;const me=await DB.get(R_('players/'+DB.uid));
   if(me&&me.lf){await DB.update(R_('players/'+DB.uid),{lf:null,hb:DB.now()});toast('다시 들어왔어요! 하던 경기를 이어서 해요')}
   if(!me){if(m.st!=='lobby'){
@@ -771,7 +772,7 @@ function renderLobby(){makePortraits();const ps=Object.entries(players);const by
   if($('#go'))$('#go').onclick=async()=>{const n=ps.length;if(n<2&&!DEMO){toast('두 명 이상 있어야 시작할 수 있어요');return}
     if(notReady&&!confirm(`레디 안 한 친구가 ${notReady}명 있어요. 그래도 시작할까요?`))return;
     const up={};for(const [u] of ps){up[u+'/h']='';up[u+'/lk']=0}await DB.update(R_('players'),up);
-    await DB.update(R_('meta'),{st:'pick',pe:DB.now()+60000,vote:null,map:null,win:null})}}
+    await DB.update(R_('meta'),{st:'pick',pe:DB.now()+60000,vote:null,map:null,win:null,ver:VER})}}
 function heroFace(h){const im=PORTRAIT[h.id];return `<div class="face${im?' pic':''}" data-face="${h.id}" style="background:radial-gradient(circle at 50% 35%,${h.c2}55,${h.c}cc)">${im?`<img src="${im}" alt="">`:h.ic}</div>`}
 const PORTRAIT={};let portraitBusy=false;
 async function makePortraits(){if(portraitBusy)return;portraitBusy=true;try{
@@ -2292,7 +2293,7 @@ function simStep(){if(!S||!meta||meta.st!=='play')return;
       const eb=Lx.base[et];const open=Lx.towers.some((tw,i)=>tw.tm===et&&S.tw[i]<=0);if(!tgt&&open&&dist(m.x,m.y,eb.x,eb.y)<T.r+200)tgt={k:'b',x:eb.x,y:eb.y,r:100}}
     if(!tgt)for(const u of heroesOf(et)){const p=pos[u];const d=dist(m.x,m.y,p.x,p.y);if(d<220&&d<td){td=d;tgt={k:'h',u,x:p.x,y:p.y,r:28}}}
     if(tgt){const d=dist(m.x,m.y,tgt.x,tgt.y)-tgt.r-T.rad;if(d>T.r){const s=T.spd*dt;m.x+=(tgt.x-m.x)/(d+tgt.r+T.rad)*s;m.y+=(tgt.y-m.y)/(d+tgt.r+T.rad)*s}
-      else if(m.cd<=0){m.cd=T.cd;const dm=T.d*SC(NS())*(m.sup?1.5:1)*Math.min(1.1,.55+.055*((now-S.t0)/60000));/* 미니언 공격력: 처음엔 약하게(55%), 1분마다 조금씩 세져서 10분쯤 110% */
+      else if(m.cd<=0){m.cd=T.cd;const dm=T.d*SC(NS())*(m.sup?1.5:1)*Math.min(.85,.4+.045*((now-S.t0)/60000));/* 미니언 공격력: 처음 40%, 1분마다 조금씩 세져서 10분쯤 85% */
         if(m.type!=='m')S.fx.push({k:'mr',s:m.id,to:tgt.k==='m'?'m:'+tgt.o.id:tgt.k==='h'?'h:'+tgt.u:tgt.k==='t'?'t:'+tgt.i:'b:'+et,at:now});
         if(tgt.k==='m')dmgMin(tgt.o,dm,null);else if(tgt.k==='h')dmgHero(tgt.u,dm,null,'a');else if(tgt.k==='t')dmgTower(tgt.i,dm*(m.type==='c'?2:1),null);else dmgBase(et,dm*(m.type==='c'?2:1)*2,null)}}
     else{const path=Lx.paths[m.tm][m.ln];const w=path[Math.min(m.wp,path.length-1)];const wx=w[0],wy=w[1]+(m.wp>0&&m.wp<path.length-1?m.off:0);const d=dist(m.x,m.y,wx,wy);if(d<25&&m.wp<path.length-1)m.wp++;else if(d>1){const s=T.spd*dt;m.x+=(wx-m.x)/d*Math.min(s,d);m.y+=(wy-m.y)/d*Math.min(s,d)}}}
