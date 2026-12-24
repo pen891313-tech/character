@@ -123,7 +123,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.25';
+const VER='0.27';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -666,7 +666,7 @@ MON.red={n:'불꽃 정령',hp:1300,d:40,cd:1.2,r:90,rad:38,spd:150,coin:60,resp:
 const PB_MS=90000,PB_INFO={red:{ic:'🔥',n:'불꽃 정령 버프',d:'공격·스킬 피해 +15%, 영웅을 때리면 1초 동안 20% 느려짐'},blue:{ic:'💧',n:'물빛 정령 버프',d:'스킬 쿨타임 −20%, 이동 속도 +8%, 궁극기 게이지 +50% 빨리'}};
 MON.dummy={n:'허수아비',hp:2500,d:0,cd:9,r:0,rad:34,spd:140,coin:0,resp:2500};
 const MON_LIST=['slime','wolf','turtle','golem','dummy','red','blue'];
-const MINI={m:{n:'방패병',hp:300,d:15,cd:1,r:70,spd:143,coin:8,rad:16},r:{n:'투창병',hp:200,d:20,cd:1.2,r:300,spd:143,coin:6,rad:14},c:{n:'대포 미니언',hp:700,d:40,cd:2,r:260,spd:130,coin:25,rad:22}};
+const MINI={m:{n:'방패병',hp:300,d:15,cd:1,r:70,spd:143,coin:14,rad:16},r:{n:'투창병',hp:200,d:20,cd:1.2,r:300,spd:143,coin:11,rad:14},c:{n:'대포 미니언',hp:700,d:40,cd:2,r:260,spd:130,coin:40,rad:22}};
 /* 부활 시간: 처음 6초, 1분마다 1.6초씩 길어져서 10분쯤 22초 (최대 25초) */
 const respawnSec=min=>Math.min(25,Math.round(6+1.6*min));
 
@@ -749,7 +749,7 @@ async function leaveRoom(already){const c=code;if(SPEC&&amHost()){const now=DB.n
   if(c&&!already){try{await DB.set(`tb/rooms/${c}/players/${DB.uid}`,null);await DB.set(`tb/rooms/${c}/p/${DB.uid}`,null);
     const ps=(await DB.get(`tb/rooms/${c}/players`))||{};if(!Object.keys(ps).length){await DB.set(`tb/rooms/${c}`,null);await DB.set(`tb/index/${c}`,null)}}catch(e){}}
   code=null;home()}
-function onMeta(prev){if(!prev||prev.host!==meta.host)onMeta.hs=DB.now();if(meta.st==='play'&&(!prev||prev.st!=='play'||!G))startGame();
+function onMeta(prev){if(!prev||prev.host!==meta.host)onMeta.hs=DB.now();if(meta.st==='pick'&&(!prev||prev.st!=='pick')&&!meta.prac&&meta.pe&&meta.pe-DB.now()<50000&&meta.pe-DB.now()>0){DB.update(R_('meta'),{pe:DB.now()+60000-(20000-(meta.pe-DB.now()))}).catch(()=>{})}if(meta.st==='play'&&(!prev||prev.st!=='play'||!G))startGame();
   if(meta.st!=='play'&&G)stopGame();render()}
 const amHost=()=>meta&&meta.host===DB.uid;
 const teamOf=u=>(players[u]&&players[u].t)||'';
@@ -826,7 +826,7 @@ function renderPick(){makePortraits();const me=players[DB.uid]||{};const taken=n
   const roles=['전체',...Object.keys(ROLE_COL)];const ids=HERO_IDS.filter(id=>pickRole==='전체'||HEROES[id].role===pickRole);
   const show=pickHover||me.h;
   ui(`<div class="screen"><div class="card lob wide">
-   <div class="row"><h2>영웅 고르기 <span style="color:var(--gold)" id="pt">${left}</span>초</h2><span class="mlab" style="text-align:right">눌러서 스킬을 읽어 보고 <b>확정</b>하세요 · 시간이 끝나면 보고 있던 영웅으로, 없으면 무작위로 정해져요 · 모두 확정하면 바로 시작해요</span></div>
+   <div class="row"><h2>영웅 고르기 <span style="color:var(--gold)" id="pt">${left}</span>초 <small style="font-size:11px;opacity:.6">v${VER}</small></h2><span class="mlab" style="text-align:right">눌러서 스킬을 읽어 보고 <b>확정</b>하세요 · 시간이 끝나면 보고 있던 영웅으로, 없으면 무작위로 정해져요 · 모두 확정하면 바로 시작해요</span></div>
    <div class="tabs">${roles.map(r=>`<button data-role="${r}" class="${pickRole===r?'on':''}" style="${r!=='전체'?`color:${ROLE_COL[r]}`:''}">${r}</button>`).join('')}</div>
    <div class="pickwrap"><div class="heroes">${ids.map(id=>{const h=HEROES[id];return `<button class="hcard ${me.h===id?'sel':''} ${me.h===id&&me.lk?'lk':''}" data-h="${id}" ${taken.has(id)?'disabled':''}>${heroFace(h)}<div class="nm">${h.glass?'⚡':''}${esc(h.sn)}</div><div class="rl" style="color:${ROLE_COL[h.role]}">${h.role}</div></button>`}).join('')}</div>
    <div class="hdet" id="hdet">${heroDetail(show,me,taken)}</div></div>
