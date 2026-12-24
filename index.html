@@ -122,7 +122,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.13';
+const VER='0.14';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -436,7 +436,7 @@ HEROES.voltar.R.ticks=7;HEROES.hana.Q.d=Math.round(HEROES.hana.Q.d*.88);HEROES.h
    범위: 한 명만 맞히는 기술 ×1.1, 좁은 범위 ×1.0, 중간(반경 140~220) ×0.92, 넓은 범위(220 넘음) ×0.85 */
 function ccWeight(sk){const f=sk.fx||{};let w=0;if(f.stun)w+=.22*f.stun;if(f.root)w+=.12*f.root;if(sk.t==='trap'&&sk.root)w+=.12*sk.root;if(sk.root&&sk.t==='proj')w+=.12;
   if(f.pull)w+=.25;if(f.kb)w+=f.kb/800;if(f.slow)w+=f.slow[0]*f.slow[1]*.15;if(sk.stun1)w+=.22*sk.stun1;return w}
-function areaOf(sk){if(sk.t==='strike')return 0;if(sk.t==='proj')return sk.boom?sk.boom:(sk.pierce||sk.cnt>1||sk.w>=60)?100:0;if(sk.t==='dash')return sk.land?sk.land.rad:60;
+function areaOf(sk){if(sk.t==='strike')return 0;if(sk.t==='line')return sk.w>=70?120:100;if(sk.t==='proj')return sk.boom?sk.boom:(sk.pierce||sk.cnt>1||sk.w>=60)?100:0;if(sk.t==='dash')return sk.land?sk.land.rad:60;
   if(sk.t==='cone')return sk.r*Math.min(1,sk.arc/2);if(sk.t==='chain')return 120;if(sk.t==='screen')return 300;return sk.rad||sk.scatter||0}
 function areaMul(a){return a<=0?1.1:a<140?1:a<=220?.92:.85}
 const BAL_LOG=[];
@@ -465,6 +465,21 @@ HEROES.nox.E={n:'공포의 속삭임',t:'aoe',self:1,rad:200,d:60,cd:13,fx:{fear
 HEROES.hana.R={...HEROES.hana.R,fx:{air:.8},desc:'3초 동안 회오리처럼 돌며 주변 적을 공중에 띄우고(0.8초) 계속 피해'};
 HEROES.viper.Q={...HEROES.viper.Q,fx:{dot:[20,4],ah:4},desc:'독 다트: 4초 동안 독 + 회복 효과 절반 (회복 감소)'};
 HEROES.viper.aa={...HEROES.viper.aa,fx:{...(HEROES.viper.aa.fx||{}),ah:2}};
+/* Q를 영웅마다 특색 있게 */
+HEROES.terragon.Q={n:'지진 균열',t:'line',len:480,w:80,d:110,cd:9,delay:.25,fx:{air:.6},desc:'땅을 길게 갈라 맞은 적을 잠깐 공중에 띄워요'};
+HEROES.barkan.Q={n:'곰 발톱',t:'cone',r:170,arc:1.6,d:110,cd:7,fx:{dot:[15,3],ah:3},desc:'크게 할퀴어 3초 동안 출혈 + 회복 감소'};
+HEROES.iskal.Q={n:'서리 창',t:'proj',d:100,r:620,spd:1000,w:28,cd:9,fx:{root:.9},desc:'맞은 적을 얼려 0.9초 동안 묶어요'};
+HEROES.bjorn.Q={n:'회전 도끼',t:'proj',d:85,r:520,spd:900,w:34,ret:1,cd:8,desc:'도끼가 날아갔다 돌아오며 두 번 때려요'};
+HEROES.gangcheon.Q={n:'관통 찌르기',t:'line',len:400,w:60,d:120,cd:7,fx:{kb:70},desc:'창으로 길게 찔러 일직선의 적을 모두 밀어내요'};
+HEROES.hawk.Q={n:'관통 저격',t:'line',len:950,w:36,d:150,cd:10,delay:.35,desc:'잠깐 조준한 뒤 멀리까지 일직선을 꿰뚫어요'};
+HEROES.ignis.Q={n:'폭염구',t:'proj',d:110,r:620,spd:950,w:30,boom:110,cd:7,fx:{dot:[15,3]},desc:'부딪히면 폭발하고 3초 동안 불태워요'};
+HEROES.celia.Q={n:'서리 파동',t:'aoe',self:1,rad:230,d:90,cd:8,fx:{slow:[.45,2]},desc:'내 주변으로 냉기를 퍼뜨려 2초 동안 느리게'};
+HEROES.chronos.Q={n:'시간 지연 장',t:'zone',rad:160,range:600,dur:3,dps:40,cd:10,col:'#b197fc',fx:{slow:[.5,1]},desc:'3초 동안 시간이 느려지는 장판 (50% 느려짐)'};
+HEROES.rumi.Q={n:'박쥐 떼',t:'pet',kind:'bat',cnt:3,dur:4,d:30,pcd:.8,r:200,cd:11,desc:'박쥐 3마리를 불러 4초 동안 주변 적을 물어요'};
+HEROES.melody.Q={n:'음파',t:'cone',r:260,arc:1.1,d:80,cd:7,fx:{kb:90,slow:[.3,1]},desc:'큰 소리로 앞의 적을 밀치고 느리게'};
+HEROES.ein.Q={n:'폭발 물약',t:'aoe',range:600,rad:120,delay:.6,d:90,cd:8,fx:{dot:[20,3],ah:3},desc:'물약을 던져 터진 자리의 적에게 독 + 회복 감소'};
+HEROES.flora.Q={n:'꽃가루 구름',t:'zone',rad:150,range:550,dur:3,dps:30,heal:40,cd:10,col:'#f783ac',fx:{slow:[.25,1]},desc:'적은 느려지고 아군은 회복되는 꽃가루 구름'};
+HEROES.silva.Q={n:'속박 화살',t:'proj',d:110,r:700,spd:1300,w:24,cd:9,fx:{root:1},desc:'맞은 적을 1초 동안 땅에 묶어요'};
 /* E가 전부 이동기일 필요는 없어서 몇 개는 특색 있게 */
 HEROES.iskal.E={n:'빙결 갑옷',t:'ally',r:1,shield:240,heal:0,dur:3,cd:13,desc:'3초 동안 얼음 보호막 240'};
 HEROES.sera.E={n:'수호의 날개',t:'ally',r:320,shield:140,heal:40,dur:2.5,cd:12,desc:'주변 아군 모두에게 2.5초 보호막 140 + 회복 40'};
@@ -486,12 +501,19 @@ const AVG_HP=HERO_ORDER.reduce((a,id)=>a+HEROES[id].hp,0)/HERO_ORDER.length;cons
 const scaleSk=(h,k)=>{const r5=v=>Math.max(5,Math.round(v*k/5)*5);for(const K of ['Q','W','E','R']){const s=h[K];if(!s||s.aaMul)continue;if(s.d)s.d=r5(s.d);if(s.dmgs)s.dmgs=s.dmgs.map(r5);if(s.dps)s.dps=r5(s.dps);if(s.land&&s.land.d)s.land={...s.land,d:r5(s.land.d)};if(s.touch&&s.touch.d)s.touch={...s.touch,d:r5(s.touch.d)};if(s.counter&&s.counter.d)s.counter={...s.counter,d:r5(s.counter.d)}}};
 const comboOf=(h,wt)=>aaPart(h)+['Q','W','E','R'].reduce((a,K)=>a+skillTot(h[K],wt),0);
 for(const id of HERO_ORDER){const h=HEROES[id];const goal=(h.glass?.8:COMBO_GOAL[h.role]||.6)*AVG_HP;const aa=aaPart(h);const sk=['Q','W','E','R'].reduce((a,K)=>a+skillTot(h[K],1),0);const before=comboOf(h);
-  if(sk>=before*.25){const k=Math.max(.15,Math.min(2.2,(goal-aa)/sk));scaleSk(h,k)}
+  if(sk>=before*.25){let aaN=aa;if(h.role!=='평타 딜러'&&aa>goal*.42){const ka=Math.max(.75,goal*.42/aa);h.aa.d=Math.round(h.aa.d*ka);aaN=aaPart(h)}const k=Math.max(.35,Math.min(2.2,(goal-aaN)/sk));scaleSk(h,k)}
   else if(h.role!=='지원가'){const k=Math.max(.6,Math.min(1.8,(goal-sk)/aa));h.aa.d=Math.round(h.aa.d*k);if(h.aa.extra)h.aa.extra={...h.aa.extra,d:Math.round(h.aa.extra.d*k)};for(const K of ['Q','W','E','R']){const s=h[K];if(s&&s.next&&s.next.add)s.next={...s.next,add:Math.round(s.next.add*k)}}}
   COMBO_LOG.push([id,h.role,Math.round(before/AVG_HP*100),Math.round(comboOf(h)/AVG_HP*100)])}
 /* 광역기는 기본 피해를 20% 낮추고, 여러 명 맞히면 피해가 늘어나요 (3D 판정 쪽 hitMany) */
 for(const id of HERO_ORDER){const h=HEROES[id];for(const K of ['Q','W','E','R']){const s=h[K];if(!s||s.aaMul)continue;const a=areaOf(s);if(a>=140||s.t==='bhole'){const r5=v=>Math.max(5,Math.round(v*.8/5)*5);if(s.d)s.d=r5(s.d);if(s.dps)s.dps=r5(s.dps);if(s.land&&s.land.d)s.land={...s.land,d:r5(s.land.d)}}}}
+/* 너무 약해서 쓸모없는 스킬이 없게 최소 피해 보장 (한 번 쓸 때 합계 Q·W·E 45, 궁극기 120, 소환수 한 번 물기 12) */
+for(const id of HERO_ORDER){const h=HEROES[id];for(const K of ['Q','W','E','R']){const s=h[K];if(!s||!s.d||s.aaMul)continue;const n=s.hits||s.ticks||s.seq||1;const fl=s.t==='pet'?12:K==='R'?Math.ceil(120/n/5)*5:Math.ceil(45/n/5)*5;if(s.d<fl)s.d=fl}}
+/* 소환수가 많은 영웅이 목표보다 너무 세지 않게 소환수 피해만 다시 맞춤 */
+for(const id of HERO_ORDER){const h=HEROES[id];const goal=(h.glass?.8:COMBO_GOAL[h.role]||.6)*AVG_HP;const c=comboOf(h,1);if(c<=goal*1.1)continue;let pet=0;for(const K of ['Q','W','E','R'])if(h[K].t==='pet')pet+=skillTot(h[K],1);if(!pet)continue;
+  const k=Math.max(.3,1-(c-goal*1.05)/pet);for(const K of ['Q','W','E','R'])if(h[K].t==='pet')h[K].d=Math.max(6,Math.round(h[K].d*k))}
 /* 광역기는 한 명에게 들어가는 피해를 낮췄어요: 반경 140 미만 ×1.1, 140~220 ×1.25, 220 넘음 ×1.4 무게로 계산 */
+/* 손으로 마무리: 소환 영웅은 소환수가 쓸모 있게, 크로노스는 시간 정지에 피해 추가 */
+HEROES.tarok.R.d=15;HEROES.tarok.aa.d=Math.round(HEROES.tarok.aa.d*.9);HEROES.rumi.Q.d=14;HEROES.rumi.W.d=22;HEROES.rumi.R.d=24;HEROES.rumi.E.d=30;HEROES.chronos.R.d=120;
 const HERO_IDS=HERO_ORDER;for(const id in HEROES)HEROES[id].id=id;
 const SPD_MUL=1.35;
 const ROLE_COL={'탱커':'#868e96','전사':'#4dabf7','암살자':'#9775fa','사수':'#69db7c','평타 딜러':'#ffa94d','마법사':'#ff6b6b','지원가':'#f783ac'};
@@ -1354,6 +1376,9 @@ function execSkill(mine,u,h,K_,sk,x,y,tx,ty,a,at){const ally=teamOf(u)===myTeam(
   case 'trap':{traps.push({x:tx,y:ty,r:sk.rad,until:now+sk.life*1000,mine,u,tm,d:sk.d,root:sk.root});if(sk.max){const mineT=traps.filter(t=>t.u===u&&!t.dead);while(mineT.length>sk.max)mineT.shift().dead=1}break}
   case 'ally':{if(sk.r<5000)fxs.push({k:'ring',x,y,r:sk.r,c:'#ffe066',t:now,dur:500});
     for(const p of allyHeroesOf(tm))if(dist(x,y,p.x,p.y)<sk.r){burst(p.x,p.y,'#ffe066',8);if(mine)ev({t:'heal',to:p.u,h:Math.round(sk.heal||0),sh:Math.round(sk.shield||0),dur:(sk.dur||0)*1000,cl:sk.cleanse?1:0})}if(sk.revive){pillar3(x,y,120,'#fff3bf',1400,10);if(mine)ev({t:'revive',x:Math.round(x),y:Math.round(y)})}break}
+  case 'line':{const la=mine?a:a;const run=()=>{const o=P();const L=[];for(const e of foes()){const dx=e.x-o.x,dy=e.y-o.y;const along=dx*Math.cos(la)+dy*Math.sin(la),perp=Math.abs(-dx*Math.sin(la)+dy*Math.cos(la));if(along>-20&&along<sk.len+e.r*.4&&perp<sk.w/2+e.r*.4)L.push(e)}
+      if(typeof line3==='function')line3(h.id,o.x,o.y,la,sk.len,sk.w,col);if(mine)hitMany(L,sk.d*atk(),'s',sk.fx)};
+    fxs.push({k:'line',x1:x,y1:y,a:la,len:sk.len,w:Math.max(3,sk.w*.35),c:ally?'#74c0fc':'#ff6b6b',t:now,dur:(sk.delay||0)*1000+150});if(sk.delay)setTimeout(run,sk.delay*1000);else run();if(mine&&sk.delay)myP.aimRoot=now+sk.delay*1000;break}
   case 'bhole':{const c={x:tx,y:ty};if(typeof bhole3==='function')bhole3(c.x,c.y,sk.rad,1300);fxs.push({k:'warn',x:c.x,y:c.y,r:sk.rad,c:ally?'#74c0fc':'#9775fa',t:now,dur:1300});
     setTimeout(()=>{if(mine){const L=foes().filter(e=>e.hero&&dist(c.x,c.y,e.x,e.y)<sk.rad+e.r*.5);for(const e of L)hitEnt(e.id,0,'s',{gather:[Math.round(c.x),Math.round(c.y)],slow:[.5,1]})}},250);
     setTimeout(()=>{boomFx(c.x,c.y,sk.brad,'#9775fa',h.id);shake(.35);if(mine)hitMany(foes().filter(e=>dist(c.x,c.y,e.x,e.y)<sk.brad+e.r*.5),sk.d*atk(),'s',{stun:.6})},1250);break}
@@ -1675,6 +1700,10 @@ function timeStopFx(){const c=$('#game');if(!c)return;c.style.transition='filter
 function noonFx(u){screenFlash('#ff4d2e',.3,900);const c=$('#game');if(c){c.style.transition='filter .2s';c.style.filter='sepia(.7) saturate(1.4)';setTimeout(()=>{c.style.transition='filter .6s';c.style.filter=''},1200)}}
 function snipeFx(x,y,a){const ex=x+Math.cos(a)*2600,ey=y+Math.sin(a)*2600;const T=THREE;const len=2600*K;const m=new T.Group();for(const r of [0,Math.PI/2]){const p=new T.Mesh(new T.PlaneGeometry(.18,len),tm(texBeam(),'#ff6b6b',1));p.rotation.set(-Math.PI/2,0,0);p.rotateY(r);m.add(p)}
   m.position.set((x+Math.cos(a)*1300)*K,1,(y+Math.sin(a)*1300)*K);m.rotation.y=rotFor(a);fx3(m,700,(q,me)=>{me.children.forEach(c=>c.material.opacity=q<.6?.5+.5*Math.sin(q*40):(1-q)*2.5)});setTimeout(()=>{flash3(x+Math.cos(a)*50,y+Math.sin(a)*50,1,'#ffd43b',4,180);shake(.3);screenFlash('#ffffff',.25,250)},650)}
+function line3(hid,x,y,a,len,w,c){if(!G)return;const T=THREE;const id=hid;
+  if(id==='terragon'){const n=Math.round(len/45);for(let i=0;i<n;i++)setTimeout(()=>{const d=i*45+20;spikes3(x+Math.cos(a)*d,y+Math.sin(a)*d,w*.5,3,'#868e96',700,1.2)},i*18);shake(.2);return}
+  const L=len*K;const m=new T.Group();for(const r of [0,Math.PI/2]){const p=new T.Mesh(new T.PlaneGeometry(w*K,L),tm(texBeam(),c,1));p.rotation.set(-Math.PI/2,0,0);p.rotateY(r);m.add(p)}
+  m.position.set((x+Math.cos(a)*len/2)*K,.9,(y+Math.sin(a)*len/2)*K);m.rotation.y=rotFor(a);fx3(m,260,(q,me)=>{me.children.forEach(ch=>ch.material.opacity=1-q);me.scale.x=1-q*.5});flash3(x+Math.cos(a)*len,y+Math.sin(a)*len,.9,c,1.6,200)}
 function skillVfx(h,K_,sk,x,y,tx,ty,a,u){if(!G)return;const id=h.id+K_,T=THREE,now=performance.now();
   switch(id){
   case 'leonW':{const m=new T.Mesh(new T.BoxGeometry(1.6,1.4,.1),gm('#74c0fc',.45));fx3(m,sk.dur*1000,(q,me)=>{const p=u===DB.uid?myP:posOf('h:'+u);if(!p)return;const f=u===DB.uid?myP.face:(others.get(u)?.face||0);me.position.set((p.x+Math.cos(f)*45)*K,.8,(p.y+Math.sin(f)*45)*K);me.rotation.y=rotFor(f);me.material.opacity=.45*(1-q*.5)});break}
@@ -1736,6 +1765,7 @@ function heroMesh(u){let m=G.meshes.get(u);const hid=players[u]?.h||'leon';if(m&
 function glowOf(u){const inv=(world&&world.inv&&world.inv[u])||[];let a=0,d=0;for(const x of inv)if(itemGlow(x)){const it=ITEMS[itId(x)];if(it.t==='a')a+=1+(itLv(x)>=5?1:0);else d+=1+(itLv(x)>=5?1:0)}return [a,d]}
 function petMesh(p){const T=THREE;let g;const s=1.2;
   if(p.kind==='wolf')g=wolfMesh(s);
+  else if(p.kind==='bat'){g=new T.Group();g.add(box(.3,.25,.35,'#343a40',0,0,0));const wl=box(.5,.04,.3,'#495057',-.38,.05,0),wr=box(.5,.04,.3,'#495057',.38,.05,0);g.add(wl,wr);const e1=box(.06,.06,.02,'#ff6b6b',-.07,.06,.18),e2=box(.06,.06,.02,'#ff6b6b',.07,.06,.18);g.add(e1,e2);g.userData.wings=[wl,wr]}
   else if(p.kind==='golem'){g=new T.Group();g.add(box(1.2,1.3,.9,'#8d7b68',0,1.0,0));g.add(box(.7,.6,.6,'#a08c76',0,1.95,0));g.add(box(.35,1,.35,'#8d7b68',.8,.9,0),box(.35,1,.35,'#8d7b68',-.8,.9,0));g.add(box(.14,.1,.05,'#ffd43b',.15,2.0,.31),box(.14,.1,.05,'#ffd43b',-.15,2.0,.31))}
   else if(p.kind==='dragon'){g=new T.Group();g.add(box(1.0,.8,1.8,'#c92a2a',0,2.2,0));g.add(box(.7,.6,.8,'#e03131',0,2.6,1.1));g.add(box(2.6,.08,.9,'#fa5252',0,2.5,-.1));g.add(box(.3,.3,1.0,'#c92a2a',0,2.2,-1.3))}
   else {g=new T.Group();g.add(cyl(.5,.7,1.0,'#495057',10));const hd=box(.7,.5,.7,'#69db7c',0,1.25,0);g.add(hd);g.add(box(.15,.15,.8,'#343a40',0,1.25,.5))}
@@ -1865,7 +1895,7 @@ function render3d(dt){dt3=dt||.016;const t=performance.now()/1000,nw=performance
     if(Object.values(myP.bf).some(b=>b&&b.clone&&b.until>nw))m.userData.wp.rotation.x=Math.sin(t*20)*.4;decor(DB.uid,m)}
   for(const [u,o] of others){const m=heroMesh(u);const vis=visibleHero(u)&&!isDead(u);m.visible=vis;m.position.set(o.x*K,0,o.y*K);m.rotation.y=rotFor(o.face);animHero(m,o.x,o.y,dt,t,Math.max(o.atkAt||0,o.castAt||0));if(vis)decor(u,m)}
   for(const [u,m] of G.meshes)if(u!==DB.uid&&!others.has(u)){G.sc.remove(m);G.meshes.delete(u)}
-  for(const p of pets){if(!p.mesh)p.mesh=petMesh(p);p.mesh.position.set(p.x*K,p.kind==='dragon'?Math.sin(t*3)*.3:0,p.y*K);p.mesh.rotation.y=rotFor(p.face||0)}
+  for(const p of pets){if(!p.mesh)p.mesh=petMesh(p);p.mesh.position.set(p.x*K,p.kind==='dragon'?Math.sin(t*3)*.3:p.kind==='bat'?1.3+Math.sin(t*6+p.off*3)*.2:0,p.y*K);if(p.mesh.userData.wings){const w=Math.sin(t*22)*.6;p.mesh.userData.wings[0].rotation.z=w;p.mesh.userData.wings[1].rotation.z=-w}p.mesh.rotation.y=rotFor(p.face||0)}
   renderMons(dt,t);
   for(const mn of minions.values()){if(!mn.mesh)mn.mesh=makeMinion(mn.type,mn.tm,mn.sup);mn.mesh.position.set(mn.x*K,0,mn.y*K);mn.mesh.scale.setScalar(punch('m:'+mn.id));const a=Math.atan2(mn.ty-mn.py,mn.tx-mn.px);if(Math.abs(mn.tx-mn.px)+Math.abs(mn.ty-mn.py)>.5)mn.mesh.rotation.y=rotFor(a)}
   if(world&&world.tw)G.towers.forEach((tw,i)=>{const alive=world.tw[i]>0;tw.top.visible=tw.orb.visible=alive;tw.body.scale.y=alive?1:.25;tw.body.position.y=alive?2.75:.7;tw.orb.position.y=7.6+Math.sin(t*2+i)*.2});
