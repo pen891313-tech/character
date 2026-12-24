@@ -127,7 +127,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.49';
+const VER='0.50';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -641,6 +641,15 @@ HEROES.nox.R={...HEROES.nox.R,d:100,rad:260,desc:'주변 적에게 피해를 주
 {const NEWH={raven:.86,fang:.86,yuki:.84,jet:.84,mirae:.86,gorin:.8,sena:.8,bruno:.8,rio:.8,drago:.8};
  for(const [id,g] of Object.entries(NEWH)){const h=HEROES[id];const c=comboOf(h,1),aa=aaPart(h);const goal=g*AVG_HP;if(c-aa<=0)continue;const k=Math.max(.4,Math.min(1.3,(goal-aa)/(c-aa)));const r5=v=>Math.max(5,Math.round(v*k/5)*5);
   for(const K of ['Q','W','E','R']){const s=h[K];if(!s)continue;const n={...s};if(n.d)n.d=r5(n.d);if(n.dps)n.dps=r5(n.dps);if(n.land&&n.land.d)n.land={...n.land,d:r5(n.land.d)};if(n.touch&&n.touch.d)n.touch={...n.touch,d:r5(n.touch.d)};h[K]=n}}}
+/* 설명 속 피해 숫자를 실제 값으로 맞춰요 (밸런스를 바꾸면서 설명이 옛 숫자로 남아 있던 것) */
+for(const id of HERO_ORDER)for(const K of ['Q','W','E','R']){const s=HEROES[id][K];if(!s||!s.desc)continue;
+  const geo=[s.rad,s.range,s.r,s.len,s.dist,s.w].filter(Boolean);const per=s.ticks||s.hits||0;const total=s.d&&per?s.d*per:s.dps&&s.dur?s.dps*s.dur:null;
+  const one=s.d||(s.land&&s.land.d)||(s.touch&&s.touch.d)||null;const dps=s.dps||(s.d&&(s.iv||s.pcd)?Math.round(s.d/(s.iv||s.pcd)):null);let di=0;
+  if(!one&&!total&&!s.dmgs&&!dps)continue;
+  s.desc=s.desc.replace(/(\d+)(?!\s*(%|초|발|명|번|마리|개|배))/g,(m,_,__,off,str)=>{const n=+m;if(n<20)return m;const pre=str.slice(Math.max(0,off-4),off),post=str.slice(off+m.length,off+m.length+3);
+    if(/반경|주변 |거리/.test(pre)&&/안|에/.test(post))return m;if(geo.includes(n))return m;
+    if(s.dmgs&&di<s.dmgs.length)return String(s.dmgs[di++]);if(/초당/.test(pre))return dps?String(dps):m;if(/총/.test(pre))return total?String(total):m;
+    if(/각/.test(pre))return one?String(one):m;return one?String(one):total?String(total):m})}
 const HERO_IDS=HERO_ORDER;for(const id in HEROES)HEROES[id].id=id;
 const SPD_MUL=1.35;
 const ROLE_COL={'탱커':'#868e96','전사':'#4dabf7','암살자':'#9775fa','사수':'#69db7c','평타 딜러':'#ffa94d','마법사':'#ff6b6b','지원가':'#f783ac'};
