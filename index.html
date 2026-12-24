@@ -127,7 +127,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.47';
+const VER='0.49';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -1544,12 +1544,12 @@ const curLv=K_=>mySL()['QWER'.indexOf(K_)]||1;
 function skCd(K_){const sk=skAt(myHero()[K_],K_,curLv(K_));return (sk.cd||0)*(1-stat().cdr)}
 function castSkill(K_){if(isDead()||!world)return;audioUnlock();const h=myHero(),now=performance.now(),st=stat();if(st.stun){toast('기절해서 못 써요');return}if(st.silence){toast('🔇 침묵 상태라 스킬을 못 써요');return}if(st.fear||st.taunt){toast(st.fear?'😱 공포에 걸려서 못 써요':'😡 도발에 걸려서 못 써요');return}
   if(st.noFight){toast('회복 구역 안에서는 싸울 수 없어요');return}
-  if(K_==='R'){if((W_('ug')||0)<100){toast('궁극기 게이지가 아직 안 찼어요');return}}
+  if(K_==='R'){if((W_('ug')||0)<100){toast('궁극기 게이지가 아직 안 찼어요');return}/* R을 여러 번 눌러도 한 번만: 방장이 게이지를 0으로 바꿔 줄 때까지 잠가요 */if(myP.rUsedAt&&performance.now()-myP.rUsedAt<3000)return}
   else if((myP.cd[K_]||0)>now){return}
   const lv=curLv(K_),sk=skAt(h[K_],K_,lv);
   const a=Math.atan2(mouse.wy-myP.y,mouse.wx-myP.x);myP.face=a;let tx=mouse.wx,ty=mouse.wy;
   if(sk.range){const d=dist(myP.x,myP.y,tx,ty);if(d>sk.range){tx=myP.x+Math.cos(a)*sk.range;ty=myP.y+Math.sin(a)*sk.range}}
-  const at=DB.now();myP.castAt=now;myP.castK=K_;{const an=animFor(h,K_);const sp=h[K_];playAnim(DB.uid,an,an==='spin'||an==='spinkick'?(sp.ticks?sp.ticks*sp.iv*1000:450):an==='slam'?520:an==='cast'?450:360,sp.ticks&&sp.follow?sp.ticks*sp.iv*2:1)}const r=execSkill(true,DB.uid,h,K_,sk,myP.x,myP.y,tx,ty,a,at);if(r===false){toast('닿는 곳에 대상이 없어요');return}if(K_==='R'&&typeof ultCut==='function')ultCut(h,DB.uid,sk);if(itemSum(myInv(),'sheen')&&now>(myP.sheenCd||0))myP.sheenUntil=now+6000;if(sk.cost){ev({t:'cost',p:sk.cost});pops.push({x:myP.x,y:myP.y,t:performance.now(),txt:`체력 −${Math.round(sk.cost*100)}%`,c:'#ff8787',h:3.2})}
+  const at=DB.now();myP.castAt=now;myP.castK=K_;if(K_==='R')myP.rUsedAt=now;{const an=animFor(h,K_);const sp=h[K_];playAnim(DB.uid,an,an==='spin'||an==='spinkick'?(sp.ticks?sp.ticks*sp.iv*1000:450):an==='slam'?520:an==='cast'?450:360,sp.ticks&&sp.follow?sp.ticks*sp.iv*2:1)}const r=execSkill(true,DB.uid,h,K_,sk,myP.x,myP.y,tx,ty,a,at);if(r===false){toast('닿는 곳에 대상이 없어요');return}if(K_==='R'&&typeof ultCut==='function')ultCut(h,DB.uid,sk);if(itemSum(myInv(),'sheen')&&now>(myP.sheenCd||0))myP.sheenUntil=now+6000;if(sk.cost){ev({t:'cost',p:sk.cost});pops.push({x:myP.x,y:myP.y,t:performance.now(),txt:`체력 −${Math.round(sk.cost*100)}%`,c:'#ff8787',h:3.2})}
   if(r&&r.tx!=null){tx=r.tx;ty=r.ty}
   if(K_==='R')ev({t:'ult'});else{const c=skCd(K_)*1000;myP.cd[K_]=now+c;myP.cdMax=myP.cdMax||{};myP.cdMax[K_]=c}
   if(myP.bf.W&&myP.bf.W.invis&&K_!=='W')myP.bf.W.until=0;
@@ -2526,7 +2526,7 @@ function simStep(){if(!S||!meta||meta.st!=='play')return;
       const eb=Lx.base[et];const open=Lx.towers.some((tw,i)=>tw.tm===et&&S.tw[i]<=0);if(!tgt&&open&&dist(m.x,m.y,eb.x,eb.y)<T.r+200)tgt={k:'b',x:eb.x,y:eb.y,r:100}}
     if(!tgt)for(const u of heroesOf(et)){const p=pos[u];const d=dist(m.x,m.y,p.x,p.y);if(d<220&&d<td){td=d;tgt={k:'h',u,x:p.x,y:p.y,r:28}}}
     if(tgt){const d=dist(m.x,m.y,tgt.x,tgt.y)-tgt.r-T.rad;if(d>T.r){const s=T.spd*dt;m.x+=(tgt.x-m.x)/(d+tgt.r+T.rad)*s;m.y+=(tgt.y-m.y)/(d+tgt.r+T.rad)*s}
-      else if(m.cd<=0){m.cd=T.cd;const dm=T.d*SC(NS())*(m.sup?1.5:1)*Math.min(.85,.4+.045*((now-S.t0)/60000));/* 미니언 공격력: 처음 40%, 1분마다 조금씩 세져서 10분쯤 85% */
+      else if(m.cd<=0){m.cd=T.cd;const dm=T.d*SC(NS())*(m.sup?1.25:1)*Math.min(.6,.4+.02*((now-S.t0)/60000));/* 미니언 공격력: 처음 40%, 1분마다 조금씩 세져서 10분쯤 60% (강화 미니언 ×1.25) */
         if(m.type!=='m')S.fx.push({k:'mr',s:m.id,to:tgt.k==='m'?'m:'+tgt.o.id:tgt.k==='h'?'h:'+tgt.u:tgt.k==='t'?'t:'+tgt.i:'b:'+et,at:now});
         if(tgt.k==='m')dmgMin(tgt.o,dm,null);else if(tgt.k==='h')dmgHero(tgt.u,dm,null,'a');else if(tgt.k==='t')dmgTower(tgt.i,dm*(m.type==='c'?2:1),null);else dmgBase(et,dm*(m.type==='c'?2:1)*2,null)}}
     else{const path=Lx.paths[m.tm][m.ln];const w=path[Math.min(m.wp,path.length-1)];const wx=w[0],wy=w[1]+(m.wp>0&&m.wp<path.length-1?m.off:0);const d=dist(m.x,m.y,wx,wy);if(d<25&&m.wp<path.length-1)m.wp++;else if(d>1){const s=T.spd*dt;m.x+=(wx-m.x)/d*Math.min(s,d);m.y+=(wy-m.y)/d*Math.min(s,d)}}}
