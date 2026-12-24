@@ -125,7 +125,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.38';
+const VER='0.39';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -582,6 +582,8 @@ HEROES.viper.Q={...HEROES.viper.Q,fx:{dot:[20,5],ah:4},desc:'독 다트: 5초 �
 HEROES.viper.W={...HEROES.viper.W,fx:{...(HEROES.viper.W.fx||{}),dot:[15,4]},desc:'독 웅덩이: 밟은 적에게 4초 동안 독이 묻어요'};
 HEROES.viper.aa={...HEROES.viper.aa,fx:{dot:[10,3],ah:2}};
 HEROES.viper.R={...HEROES.viper.R,desc:'내 독이 묻어 있는 적을 모두 한꺼번에 터뜨려요'};
+/* 미유 궁: 바로 터지는 범위기라 피해 −30%, 0.35초 뜸 들이기 (피할 틈) */
+HEROES.miyu.R={...HEROES.miyu.R,d:Math.round(HEROES.miyu.R.d*.7/5)*5,delay:.35,desc:'잠깐 웅크렸다가 주변 적을 할퀴고 코인을 훔쳐요'};
 const HERO_IDS=HERO_ORDER;for(const id in HEROES)HEROES[id].id=id;
 const SPD_MUL=1.35;
 const ROLE_COL={'탱커':'#868e96','전사':'#4dabf7','암살자':'#9775fa','사수':'#69db7c','평타 딜러':'#ffa94d','마법사':'#ff6b6b','지원가':'#f783ac'};
