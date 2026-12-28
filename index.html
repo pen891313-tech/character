@@ -156,7 +156,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.53';
+const VER='0.54';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -865,7 +865,11 @@ const respawnSec=min=>Math.min(25,Math.round(6+1.6*min));
 /* ===== 화면 (처음 화면 · 대기실 · 영웅 고르기 · 맵 투표 · 결과 · 관리자) ===== */
 let code=null,meta=null,players={},role='',subs=[],LOCK=null,hostTimer=null,hbTimer=null,myName='',SPEC=false,HHB=null;
 const R_=p=>`tb/rooms/${code}/${p}`;
-const ui=h=>{$('#app').innerHTML=h};
+/* 화면 다시 그리기: 내용이 같으면 그대로 두고(버튼 클릭이 끊기지 않게), 바뀌면 스크롤 위치를 지켜요 */
+const UI_SC='.screen,.card,.heroes,#hdet,.hst,.rooms,.fbl,.pickwrap,.tbl,.scorebox';
+const ui=h=>{const app=$('#app');const key=h.replace(/(id="(?:pt|vt)"[^>]*>)\d+/g,'$1');if(app._k===key&&app.firstChild)return;app._k=key;
+  const keep=[...app.querySelectorAll(UI_SC)].map(e=>[e.scrollTop,e.scrollLeft]);const wy=window.scrollY;app.innerHTML=h;
+  const now=[...app.querySelectorAll(UI_SC)];if(now.length===keep.length)now.forEach((e,i)=>{if(keep[i][0])e.scrollTop=keep[i][0];if(keep[i][1])e.scrollLeft=keep[i][1]});if(wy)window.scrollTo(0,wy)};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
 function clearSubs(){subs.forEach(f=>{try{f()}catch(e){}});subs=[]}
 const isTeacher=()=>{try{return sessionStorage.getItem('tb-t-ok')===DB.uid}catch(e){return false}};
@@ -1146,7 +1150,7 @@ const hpOf=u=>{const h=W_('h',u);return h?[h[0],h[1]]:[HERO(u).hp,HERO(u).hp]};
 async function startGame(){if(G)return;
   if(!THREE)THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
   if(G||!meta||meta.st!=='play')return;
-  $('#app').innerHTML='';const T=THREE;
+  $('#app').innerHTML='';$('#app')._k=null;const T=THREE;
   L=layout(NS(),meta.map||0);const M=MAPS[meta.map||0];
   try{Q_=localStorage.getItem('tb-q')||'auto'}catch(e){}qLv=Q_==='low'?0:Q_==='mid'?1:Q_==='high'?2:((navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4?1:2);
   const cv=$('#game');cv.classList.remove('hidden');$('#ov').classList.remove('hidden');$('#hud').classList.remove('hidden');
