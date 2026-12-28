@@ -127,7 +127,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.51';
+const VER='0.52';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -1421,7 +1421,7 @@ function onWorld(prev){if(!world||!G)return;
   for(const f of world.fx||[]){if(f.at<=(onWorld.fxAt||0))continue;hostFx(f)}if(world.fx&&world.fx.length)onWorld.fxAt=Math.max(onWorld.fxAt||0,...world.fx.map(f=>f.at));
   // 킬 소식
   for(const k of world.kf||[]){if(k.at<=feedSeen)continue;feedSeen=k.at;feed(k)}
-  if(prev&&world.h){for(const u in world.h){const a=prev.h&&prev.h[u],b=world.h[u];if(a&&b&&b[0]<a[0]-1&&!(b[2]>DB.now())){const p=posOf('h:'+u);if(p&&u!==DB.uid){flashEnt('h:'+u);if(!hitSeenRecently('h:'+u))pops.push({x:p.x,y:p.y,t:performance.now(),txt:Math.round(a[0]-b[0]),c:'#ffffff',h:2.6})}}
+  if(prev&&world.h){for(const u in world.h){const a=prev.h&&prev.h[u],b=world.h[u];if(a&&b&&b[0]<a[0]-1&&!(b[2]>DB.now())){const p=posOf('h:'+u);if(p&&u!==DB.uid){flashEnt('h:'+u);if(!hitSeenRecently('h:'+u))impact3('h:'+u,p,a[0]-b[0],'s',false,false,0);if(!hitSeenRecently('h:'+u))pops.push({x:p.x,y:p.y,t:performance.now(),txt:Math.round(a[0]-b[0]),c:'#ffffff',h:2.6})}}
     if(a&&b&&u===DB.uid&&b[0]<a[0]-1){const dd=a[0]-b[0];pops.push({x:myP.x,y:myP.y,t:performance.now(),txt:'-'+Math.round(dd),c:'#ff6b6b',h:2.8,big:dd>=100});hurtFx(dd/b[1])}}}
   {const inv=myInv(),n_=performance.now();const k0=prev&&prev.ks&&prev.ks[DB.uid]?prev.ks[DB.uid].k:0,k1=W_('ks')?W_('ks').k:0;if(k1>k0&&itemSum(inv,'killms')){myP.bf.KMS={ms:.3,until:n_+3000};pops.push({x:myP.x,y:myP.y-30,t:n_,txt:'💨 사냥꾼!',c:'#69db7c',h:4})}
    const a=prev&&prev.h&&prev.h[DB.uid],b=W_('h');if(a&&b&&b[0]<a[0]-1&&itemSum(inv,'phase')&&n_>(myP.phaseCd||0)){myP.phaseCd=n_+5000;myP.bf.PH={ms:.2,until:n_+1500}}}
@@ -1524,7 +1524,7 @@ function hitEnt(id,d,kind,fx){if(kind==='s'&&d>0&&myP){const fl=isMagic(myHero()
   if((id.startsWith('t:')||id.startsWith('b:'))&&d>0){const q=posOf(id);if(q){let ok=false;for(const m of minions.values())if(m.tm===myTeam()&&dist(m.x,m.y,q.x,q.y)<750){ok=true;break}if(!ok){if(!hitEnt.nmT||performance.now()-hitEnt.nmT>3000){hitEnt.nmT=performance.now();pops.push({x:q.x,y:q.y,t:performance.now(),txt:'🛡 우리 미니언이 없으면 피해가 거의 안 들어가요',c:'#adb5bd',h:5,dur:1600})}}}}
   ev({t:'hit',to:id,d,k:kind,mg:kind==='s'&&isMagic(myHero().id)?1:0,fx:fx||null,x:Math.round(myP.x),y:Math.round(myP.y)});
   if(p&&d>0){let fr=0;if(id.startsWith('h:')){const hp=hpOf(id.slice(2));fr=hp&&hp[1]?d/hp[1]:0}const crit=kind==='a'&&aaDamage.crit;aaDamage.crit=false;const huge=fr>=.22;
-    pops.push({x:p.x+R2(-10,10),y:p.y,t:performance.now(),txt:(crit?'치명타 ':'')+d+(huge?'!':''),c:crit?'#ff922b':huge?'#ff4d4d':kind==='a'?'#fff':'#ffd43b',h:2.4,big:d>=120||crit,huge,mine:1});flashEnt(id);lastHitAt[id]=performance.now();sfx(huge||d>=120?'heavy':'hit');if(huge)shake(.22);else if(d>=150||crit)shake(.12)}
+    pops.push({x:p.x+R2(-10,10),y:p.y,t:performance.now(),txt:(crit?'치명타 ':'')+d+(huge?'!':''),c:crit?'#ff922b':huge?'#ff4d4d':kind==='a'?'#fff':'#ffd43b',h:2.4,big:d>=120||crit,huge,mine:1});flashEnt(id);lastHitAt[id]=performance.now();sfx(huge||d>=120?'heavy':'hit');if(huge)shake(.22);else if(d>=150||crit)shake(.12);impact3(id,p,d,kind,crit,huge,1)}
   if(myP.bf.W&&myP.bf.W.invis)myP.bf.W.until=0;
   if(recall)cancelRecall('공격해서 귀환이 취소됐어요');
   const v=stat().vamp;if(v&&d>0){myP.vAcc=(myP.vAcc||0)+d*v;const n=performance.now();if(!myP.vT||n-myP.vT>400){myP.vT=n;ev({t:'heal',to:DB.uid,h:Math.round(myP.vAcc)});myP.vAcc=0}}}
@@ -1582,6 +1582,7 @@ function execSkill(mine,u,h,K_,sk,x,y,tx,ty,a,at){const ally=teamOf(u)===myTeam(
   const atk=()=>mine?(isMagic(h.id)?stat().ap:stat().atk):1;const P=()=>mine?{x:myP.x,y:myP.y}:(posOf('h:'+u)||{x,y});
   const foes=()=>mine?enemyEnts():[];
   try{skillVfx(h,K_,sk,x,y,tx,ty,a,u)}catch(e){console.warn(e)}
+  try{if(sk.t==='dash'||sk.t==='blink'){const dd=sk.dist||300;let ex=x+Math.cos(a)*dd,ey=y+Math.sin(a)*dd;if(sk.toCur||sk.t==='blink'){const l=Math.hypot(tx-x,ty-y);if(l<dd){ex=tx;ey=ty}}dashTrail3(x,y,ex,ey,col)}}catch(e){}
   switch(sk.t){
   case 'cone':{const hits=sk.hits||1;for(let i=0;i<hits;i++)setTimeout(()=>{const o=P();const fa=mine?myP.face:a;fxs.push({k:'cone',x:o.x,y:o.y,a:fa,r:sk.r,arc:sk.arc,c:col,t:performance.now(),dur:220});fan3(o.x,o.y,fa,sk.r,sk.arc,col,260,1,h.id);
       const L=[];for(const e of foes()){const d=dist(o.x,o.y,e.x,e.y);let da=Math.atan2(e.y-o.y,e.x-o.x)-fa;da=Math.atan2(Math.sin(da),Math.cos(da));if(d<sk.r+e.r*.4&&Math.abs(da)<sk.arc/2+.06)L.push(e)}hitMany(L,sk.d*atk(),'s',sk.fx)},i*(sk.iv||0)*1000);break}
@@ -1655,7 +1656,7 @@ function loop(t){if(!G)return;G.raf=requestAnimationFrame(loop);const dt=Math.mi
   if(performance.now()-lastPAt>100)sendPos(false);
   /* 방장 컴퓨터가 버거우면 그림을 한 번씩 건너뛰어 계산(미니언·스킬)을 먼저 해요 */
   if(simT&&fpsA<40){loop.sk=(loop.sk||0)+1;if(loop.sk%2){drawHud();return}}
-  render3d(dt);drawOverlay();drawHud()}
+  render3d(performance.now()<hitStopU?dt*.12:dt);drawOverlay();drawHud()}
 function pauseUi(pz){let el=$('#pauseov');if(pz){if(!el){el=document.createElement('div');el.id='pauseov';el.innerHTML='<div>⏸ 선생님이 잠깐 멈췄어요</div>';document.body.appendChild(el)}if(!pauseUi.at)pauseUi.at=performance.now();heldK=null}
   else{if(el)el.remove();if(pauseUi.at){const d=performance.now()-pauseUi.at;pauseUi.at=0;if(myP){for(const k in myP.cd)myP.cd[k]+=d;for(const k in myP.bf)if(myP.bf[k]&&myP.bf[k].until)myP.bf[k].until+=d;myP.aaAt=(myP.aaAt||0)+d}
     for(const arr of [zones,traps,pets,portals,lunches])for(const o of arr)if(o.until)o.until+=d}}}
@@ -1791,6 +1792,14 @@ function decodeMons(arr){if(!Array.isArray(arr))return;arr.forEach((a,i)=>{if(!a
 /* ---------- 타격감: 번쩍임, 화면 흔들림, 효과음 ---------- */
 const flashU={},lastHitAt={};let shakeA=0,hurtA=0;
 function flashEnt(id){flashU[id]=performance.now()}
+/* ===== 타격감: 맞은 쪽이 밀리듯 흔들리고, 3D 불꽃·충격 링, 큰 한 방은 아주 잠깐 멈칫(히트 스톱) ===== */
+let hitStopU=0,hitStopLast=0;const jolt={};
+function impact3(id,p,d,kind,crit,huge,mine){const now=performance.now();let ax=0,ay=0;if(mine&&myP){const L_=Math.hypot(p.x-myP.x,p.y-myP.y)||1;ax=(p.x-myP.x)/L_;ay=(p.y-myP.y)/L_}else{const r=Math.random()*6.283;ax=Math.cos(r)*.4;ay=Math.sin(r)*.4}
+  const pw=Math.min(22,5+d/10)*(huge?1.5:1);jolt[id]={dx:ax*pw,dy:ay*pw,t:now};
+  if(!G||typeof flash3!=='function')return;const h=myHero?myHero():null;const col=kind==='a'?'#ffffff':(mine&&h?h.c2:'#ffd43b');const big=huge||crit||d>=120;
+  flash3(p.x,p.y,1.1,big?'#ffffff':col,big?2.4:1.4,big?160:110);sparks3(p.x,p.y,1.1,col,big?14:7,big?7:5,big?420:300,big?.32:.24);
+  if(mine&&qLv)ring3v(p.x,p.y,Math.atan2(ay,ax),big?1.5:1,col);
+  if(mine&&big&&now-hitStopLast>180){hitStopLast=now;hitStopU=now+(huge?90:55)}}
 const hitSeenRecently=id=>performance.now()-(lastHitAt[id]||0)<350;
 function shake(a){shakeA=Math.min(.6,Math.max(shakeA,a))}
 function hurtFx(f){hurtA=Math.min(1,hurtA+.35+f*2);shake(.12+Math.min(.3,f*1.5));sfx('hurt')}
@@ -1836,6 +1845,10 @@ const tm=(tex,c,o=1)=>new THREE.MeshBasicMaterial({map:tex,color:c,transparent:t
 function spr(c,o,size){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow(),color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.setScalar(size);return s}
 function flat(tex,c,o,size){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),tm(tex,c,o));m.rotation.x=-Math.PI/2;m.scale.set(size,size,1);return m}
 function flash3(x,y,h,c,size,dur=180){const s=spr(c,1,size);s.position.set(x*K,h,y*K);fx3(s,dur,(a,me)=>{me.material.opacity=1-a;me.scale.setScalar(size*(1+a*.6))})}
+function ring3v(x,y,a,s,c){const m=new THREE.Mesh(new THREE.TorusGeometry(.45*s,.06*s,6,18),gm(c,.9));m.position.set(x*K,1.1,y*K);m.rotation.y=rotFor(a);fx3(m,220,(q,me)=>{me.scale.setScalar(1+q*1.6);me.material.opacity=.9*(1-q)})}
+/* 돌진·점멸: 지나간 자리에 잔상이 남아요 */
+function dashTrail3(x1,y1,x2,y2,c){if(!G)return;const n=qLv===2?5:qLv?3:2;for(let i=0;i<n;i++){const f=(i+.5)/n;setTimeout(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.32,.22,1.6,10,1,true),gm(c,.45));m.position.set((x1+(x2-x1)*f)*K,.85,(y1+(y2-y1)*f)*K);fx3(m,320,(q,me)=>{me.material.opacity=.45*(1-q);me.scale.set(1+q*.4,1-q*.3,1+q*.4)})},i*35)}
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(.5,Math.hypot(x2-x1,y2-y1)*K),gm(c,.5));s.rotation.x=-Math.PI/2;s.rotation.z=-Math.atan2(y2-y1,x2-x1)+Math.PI/2;s.position.set((x1+x2)/2*K,.12,(y1+y2)/2*K);fx3(s,360,(q,me)=>{me.material.opacity=.5*(1-q);me.scale.x=1-q*.7})}
 function sparks3(x,y,h,c,n,spd=4,dur=420,size=.35){if(!qLv)n=Math.ceil(n/4);else if(qLv===1)n=Math.ceil(n/2);for(let i=0;i<n;i++){const s=spr(Math.random()<.35?'#ffffff':c,1,size*R2(.6,1.2));const an=Math.random()*6.283,up=R2(.2,1.2),v=spd*R2(.5,1);s.position.set(x*K,h,y*K);const vx=Math.cos(an)*v,vz=Math.sin(an)*v;
   fx3(s,dur*R2(.7,1.2),(a,me)=>{const e=1-(1-a)*(1-a);me.position.set(x*K+vx*e*.35,h+up*e*.9-a*a*.6,y*K+vz*e*.35);me.material.opacity=1-a;me.scale.setScalar(size*(1-a*.8))})}}
 function shock3(x,y,R,c,dur=420,h=.12){const m=flat(texRing(),c,1,1);{const n=flat(texRing(),c,.55,1);n.material.blending=THREE.NormalBlending;n.position.set(x*K,h-.01,y*K);fx3(n,dur,(a,me)=>{const e=1-(1-a)**3;me.scale.set(R*K*2*(.25+.75*e),R*K*2*(.25+.75*e),1);me.material.opacity=.55*(1-a)**1.6})}m.position.set(x*K,h,y*K);fx3(m,dur,(a,me)=>{const e=1-(1-a)**3;me.scale.set(R*K*2*(.25+.75*e),R*K*2*(.25+.75*e),1);me.material.opacity=(1-a)**1.4})}
@@ -1901,6 +1914,7 @@ function boom3(x,y,r,c,hid){const T=THREE,st=PSTYLE[hid]||'orb',now=performance.
   shock3(x,y,r,c1,460);shock3(x,y,r*.7,c2,300,.14);
   {const g=flat(texGlow(),c1,.75,R*2.1);g.position.set(x*K,.08,y*K);fx3(g,520,(a,me)=>{me.material.opacity=.75*(1-a)**1.5})}
   flash3(x,y,.9,c2,Math.max(2.2,R*1.5),200);sparks3(x,y,.6,c1,qLv===2?14:8,Math.max(3,R*3),480,.4);
+  /* 입체감: 반구 충격파 + 위로 솟는 빛기둥 */if(qLv){dome3(x,y,r*.8,c1,340);const col=new T.Mesh(new T.CylinderGeometry(R*.32,R*.5,5,14,1,true),gm(c2,.5));col.position.set(x*K,2.5,y*K);fx3(col,380,(a,me)=>{me.scale.set(1-a*.6,.3+a*.9,1-a*.6);me.position.y=.8+a*2.4;me.material.opacity=.5*(1-a)})}
   const n=qLv===2?6:qLv?4:0;
   for(let i=0;i<n;i++){const an=i/n*6.283+R2(0,.5),d=R2(.2,.75)*R;const px=x*K+Math.cos(an)*d,pz=y*K+Math.sin(an)*d;let m;
     switch(st){
@@ -1915,7 +1929,8 @@ function boom3(x,y,r,c,hid){const T=THREE,st=PSTYLE[hid]||'orb',now=performance.
     case 'note':case 'petal':m=spr(c1,.9,.5);m.position.set(px,.3,pz);fx3(m,600,(a,me)=>{me.position.y=.3+a*1.4;me.rotation.y=a*8;me.material.opacity=.9*(1-a)});break;
     default:m=spr(c1,1,.35);m.position.set(x*K,.3,y*K);{const vx=Math.cos(an)*R,vz=Math.sin(an)*R;fx3(m,350,(a,me)=>{me.position.set(x*K+vx*a,.3+Math.sin(a*Math.PI)*.8,y*K+vz*a);me.material.opacity=1-a})}}}}
 function beam3(x1,y1,x2,y2,c){const T=THREE;const len=Math.hypot(x2-x1,y2-y1)*K;if(len<.05)return;const m=new T.Group();for(const r of [0,Math.PI/2]){const p=new T.Mesh(new T.PlaneGeometry(.6,len),tm(texBeam(),c,1));p.rotation.set(-Math.PI/2,0,0);p.rotateY(r);m.add(p)}m.material={set opacity(v){m.children.forEach(ch=>ch.material.opacity=v)}};m.position.set((x1+x2)/2*K,.8,(y1+y2)/2*K);m.rotation.y=rotFor(Math.atan2(y2-y1,x2-x1));fx3(m,260,(a,me)=>{me.material.opacity=.7*(1-a);me.scale.x=me.scale.y=1-a})}
-function fan3(x,y,a,r,arc,c,dur,al=1,hid){const T=THREE;const st=PSTYLE[hid];const col=(STY_C[st]||[c])[0];if(qLv)slash3(x,y,a,r,col,.55,dur*.9,1);const m=new T.Mesh(new T.RingGeometry(r*K*.25,r*K,24,1,-a-arc/2,arc),gm(col,.28*al));m.rotation.x=-Math.PI/2;m.position.set(x*K,.25,y*K);fx3(m,dur,(t,me)=>{me.material.opacity=.28*al*(1-t)**2;me.scale.setScalar(.7+.3*t)})}
+function fan3(x,y,a,r,arc,c,dur,al=1,hid){const T=THREE;const st=PSTYLE[hid];const col=(STY_C[st]||[c])[0];if(qLv)slash3(x,y,a,r,col,.55,dur*.9,1);
+  /* 입체감: 부채꼴을 따라 세워진 빛의 벽이 휘둘러지듯 퍼져요 */{const w=new T.Mesh(new T.CylinderGeometry(r*K*.92,r*K*.92,1.2,Math.max(8,Math.round(arc*10)),1,true,Math.PI/2-a-arc/2,arc),gm(col,.4*al));w.position.set(x*K,.65,y*K);fx3(w,dur*1.1,(q,me)=>{me.scale.set(.55+.45*q,1-q*.6,.55+.45*q);me.material.opacity=.4*al*(1-q)**1.5})}const m=new T.Mesh(new T.RingGeometry(r*K*.25,r*K,24,1,-a-arc/2,arc),gm(col,.28*al));m.rotation.x=-Math.PI/2;m.position.set(x*K,.25,y*K);fx3(m,dur,(t,me)=>{me.material.opacity=.28*al*(1-t)**2;me.scale.setScalar(.7+.3*t)})}
 
 /* ---------- 영웅마다 다른 스킬 연출 ---------- */
 const V3=(x,y,h=0)=>[x*K,h,y*K];
@@ -2154,7 +2169,7 @@ let dt3=.016;function statusVis(u,m,t){const ud=m.userData;const nw=DB.now();con
 function ping3(x,y,c){if(!G)return;for(let i=0;i<3;i++){const m=flat(texRing(),c,1,1);m.position.set(x*K,.15,y*K);m.userData.d=i*180;fx3(m,1600,(a,me)=>{const q=Math.max(0,a-me.userData.d/1600);me.scale.set(.5+q*4.5,.5+q*4.5,1);me.material.opacity=q>0?(1-q)**1.2:0})}
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.25,6,10,1,true),tm(texV(),c,.9));b.position.set(x*K,3,y*K);fx3(b,2200,(a,me)=>{me.material.opacity=.9*(1-a)})}
 function render3d(dt){dt3=dt||.016;const t=performance.now()/1000,nw=performance.now();
-  const punch=id=>{const f=(nw-(flashU[id]||0))/140;return f<1?1+.18*(1-f):1};const decor=(u,m)=>{buffVis(u,m,t);statusVis(u,m,t);const gu=growU[u];m.scale.setScalar((gu&&gu.until>nw?gu.s:1)*punch('h:'+u));const [ga,gd]=glowOf(u);const ud=m.userData;
+  const punch=id=>{const f=(nw-(flashU[id]||0))/140;return f<1?1+.18*(1-f):1};const decor=(u,m)=>{buffVis(u,m,t);statusVis(u,m,t);const gu=growU[u];m.scale.setScalar((gu&&gu.until>nw?gu.s:1)*punch('h:'+u));{const jo=jolt['h:'+u];if(jo){const f=(nw-jo.t)/140;if(f>=1)delete jolt['h:'+u];else{const k=Math.sin(f*Math.PI)*(1-f);m.position.x+=jo.dx*K*k;m.position.z+=jo.dy*K*k}}}const [ga,gd]=glowOf(u);const ud=m.userData;
     ud.aura.material.opacity=gd?Math.min(.85,.3+.18*gd)*(0.7+0.3*Math.sin(t*4)):0;ud.aura.material.color.set(gd>=3?'#ffe066':'#74c0fc');
     for(const mt of ud.wpm){mt.emissive.set(ga?(ga>=3?'#ffd43b':'#ff922b'):'#000000');mt.emissiveIntensity=ga?Math.min(1.6,.5+.3*ga)*(0.75+0.25*Math.sin(t*6)):0}};
   if(myP&&!SPEC){const m=heroMesh(DB.uid);const dead=isDead();m.visible=!dead;m.position.set(myP.x*K,0,myP.y*K);m.rotation.y=rotFor(myP.face);
@@ -2165,7 +2180,7 @@ function render3d(dt){dt3=dt||.016;const t=performance.now()/1000,nw=performance
   for(const [u,m] of G.meshes)if(u!==DB.uid&&!others.has(u)){G.sc.remove(m);G.meshes.delete(u)}
   for(const p of pets){if(!p.mesh)p.mesh=petMesh(p);p.mesh.position.set(p.x*K,p.kind==='dragon'?Math.sin(t*3)*.3:p.kind==='bat'?1.3+Math.sin(t*6+p.off*3)*.2:0,p.y*K);if(p.mesh.userData.wings){const w=Math.sin(t*22)*.6;p.mesh.userData.wings[0].rotation.z=w;p.mesh.userData.wings[1].rotation.z=-w}p.mesh.rotation.y=rotFor(p.face||0)}
   renderMons(dt,t);
-  for(const mn of minions.values()){if(!mn.mesh)mn.mesh=makeMinion(mn.type,mn.tm,mn.sup);mn.mesh.position.set(mn.x*K,0,mn.y*K);mn.mesh.scale.setScalar(punch('m:'+mn.id));const a=Math.atan2(mn.ty-mn.py,mn.tx-mn.px);if(Math.abs(mn.tx-mn.px)+Math.abs(mn.ty-mn.py)>.5)mn.mesh.rotation.y=rotFor(a)}
+  for(const mn of minions.values()){if(!mn.mesh)mn.mesh=makeMinion(mn.type,mn.tm,mn.sup);mn.mesh.position.set(mn.x*K,0,mn.y*K);{const jo=jolt['m:'+mn.id];if(jo){const f=(nw-jo.t)/140;if(f>=1)delete jolt['m:'+mn.id];else{const k=Math.sin(f*Math.PI)*(1-f);mn.mesh.position.x+=jo.dx*K*k*1.3;mn.mesh.position.z+=jo.dy*K*k*1.3}}}mn.mesh.scale.setScalar(punch('m:'+mn.id));const a=Math.atan2(mn.ty-mn.py,mn.tx-mn.px);if(Math.abs(mn.tx-mn.px)+Math.abs(mn.ty-mn.py)>.5)mn.mesh.rotation.y=rotFor(a)}
   if(world&&world.tw&&G.gates)for(const g of G.gates){const al=world.tw[g.i]>0;g.m.visible=al;if(al)g.m.material.opacity=.26+.08*Math.sin(performance.now()/300)}
   if(world&&world.tw)G.towers.forEach((tw,i)=>{const alive=world.tw[i]>0;tw.top.visible=tw.orb.visible=alive;tw.body.scale.y=alive?1:.25;tw.body.position.y=alive?2.75:.7;tw.orb.position.y=7.6+Math.sin(t*2+i)*.2});
   for(const tm of ['R','B']){const b=G.bases[tm];b.core.rotation.y=t*.8;b.core.position.y=4+Math.sin(t*1.5)*.3;b.core.visible=!(world&&world.bs&&world.bs[tm]<=0)}
