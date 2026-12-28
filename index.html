@@ -127,7 +127,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.50';
+const VER='0.51';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -1653,6 +1653,8 @@ function loop(t){if(!G)return;G.raf=requestAnimationFrame(loop);const dt=Math.mi
   if(SPEC){updateSpec(dt);updateOthers(dt);updateProjs(dt);updateZones();updatePets(dt);render3d(dt);drawOverlay();drawHud();return}
   updateMe(dt);gateFix();updateOthers(dt);updateProjs(dt);updateTraps();updateZones();updatePets(dt);updatePortals();updateLunches();
   if(performance.now()-lastPAt>100)sendPos(false);
+  /* 방장 컴퓨터가 버거우면 그림을 한 번씩 건너뛰어 계산(미니언·스킬)을 먼저 해요 */
+  if(simT&&fpsA<40){loop.sk=(loop.sk||0)+1;if(loop.sk%2){drawHud();return}}
   render3d(dt);drawOverlay();drawHud()}
 function pauseUi(pz){let el=$('#pauseov');if(pz){if(!el){el=document.createElement('div');el.id='pauseov';el.innerHTML='<div>⏸ 선생님이 잠깐 멈췄어요</div>';document.body.appendChild(el)}if(!pauseUi.at)pauseUi.at=performance.now();heldK=null}
   else{if(el)el.remove();if(pauseUi.at){const d=performance.now()-pauseUi.at;pauseUi.at=0;if(myP){for(const k in myP.cd)myP.cd[k]+=d;for(const k in myP.bf)if(myP.bf[k]&&myP.bf[k].until)myP.bf[k].until+=d;myP.aaAt=(myP.aaAt||0)+d}
@@ -2370,9 +2372,9 @@ function paintShop(force){const p=$('#shopP');if(!p)return;const g=Math.floor(W_
    <div class="shopg">${inv.map((x,i)=>{const id=itId(x),lv=itLv(x),it=ITEMS[id];const cost=lv<ENH_MAX?enhCost(id,lv):0;const back=Math.floor(itemSpent(x)*SELL_RATE);
      return `<div class="it own ${itemGlow(x)==='u'?'uq':itemGlow(x)?'gl':''}"><b>${it.u?'🌈 ':''}${esc(it.n)}${lv?` <span class="enh">+${lv}</span>`:''}</b><small>${esc(it.d)}${lv?` · 효과 +${Math.round(lv*ENH_STEP*100)}%`:''}</small>${lv<ENH_MAX&&enhDiff(it,lv)?`<small style="display:block;color:#ffd43b">⬆ 강화하면: ${esc(enhDiff(it,lv))}</small>`:''}
       <div class="row" style="gap:6px;margin-top:6px"><button data-enh="${i}" ${!ib||lv>=ENH_MAX||g<cost?'disabled':''}>${lv>=ENH_MAX?'최대 강화':`강화 +${lv+1} · ${cost}`}</button><button data-sell="${i}" ${ib?'':'disabled'}>팔기 +${back}</button></div></div>`}).join('')||'<span class="mlab">아직 없어요</span>'}</div></div>`;
-  if($('#gB'))$('#gB').onpointerdown=()=>{if($('#gB').disabled)return;$('#gB').disabled=true;ev({t:'gacha'})};
+  if($('#gB'))$('#gB').onpointerdown=()=>{if($('#gB').disabled)return;$('#gB').disabled=true;ev({t:'gacha',x:myP.x,y:myP.y})};
   $('#sx').onclick=closeShop;$$('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;paintShop(true)});
-  $$('[data-buy]').forEach(b=>b.onpointerdown=()=>{if(b.disabled)return;ev(shopTab==='c'?{t:'buyc',c:b.dataset.buy}:{t:'buy',it:b.dataset.buy});b.disabled=true;toast(`${(ITEMS[b.dataset.buy]||CONS[b.dataset.buy]).n} 샀어요`)});$$('[data-sell]').forEach(b=>b.onpointerdown=()=>{if(!b.disabled){ev({t:'sell',i:+b.dataset.sell});b.disabled=true}});$$('[data-enh]').forEach(b=>b.onpointerdown=()=>{if(!b.disabled){ev({t:'enh',i:+b.dataset.enh});b.disabled=true}})}
+  $$('[data-buy]').forEach(b=>b.onpointerdown=()=>{if(b.disabled)return;const nm=(ITEMS[b.dataset.buy]||CONS[b.dataset.buy]).n,g0=W_('g');ev(shopTab==='c'?{t:'buyc',c:b.dataset.buy,x:myP.x,y:myP.y}:{t:'buy',it:b.dataset.buy,x:myP.x,y:myP.y});b.disabled=true;toast(`${nm} 사는 중…`);setTimeout(()=>{if(W_('g')<g0)toast(`✅ ${nm} 샀어요`);else{toast(`❌ ${nm} 구매가 안 됐어요. 기지 안에서 다시 눌러 주세요`);try{paintShop()}catch(e){}}},2500)});$$('[data-sell]').forEach(b=>b.onpointerdown=()=>{if(!b.disabled){ev({t:'sell',i:+b.dataset.sell,x:myP.x,y:myP.y});b.disabled=true}});$$('[data-enh]').forEach(b=>b.onpointerdown=()=>{if(!b.disabled){ev({t:'enh',i:+b.dataset.enh,x:myP.x,y:myP.y});b.disabled=true}})}
 function useCons(i){if(isDead())return;const c=(W_('cs')||[])[i];if(!c)return;
   if(c[0]==='pot'){const pc=W_('pc');if(pc&&pc>DB.now()){toast(`체력 물약은 ${Math.ceil((pc-DB.now())/1000)}초 뒤에 다시 쓸 수 있어요`);return}ev({t:'use',i});burst(myP.x,myP.y,'#69db7c',12)}
   if(c[0]==='bomb'){let tx=mouse.wx,ty=mouse.wy;const a=Math.atan2(ty-myP.y,tx-myP.x);if(dist(myP.x,myP.y,tx,ty)>500){tx=myP.x+Math.cos(a)*500;ty=myP.y+Math.sin(a)*500}ev({t:'use',i});
@@ -2438,7 +2440,7 @@ function hostEv(e){const u=e.by;if(!isPl(u))return;ensurePl(u);const now=DB.now(
   if(e.t==='sur'){const tm=pTeam(u);const sv=S.sv[tm];if(!sv||sv.end<=now){if(!e.open)return;if(now-S.t0<240000){S.fx.push({k:'msg',tm,txt:'항복 투표는 4분부터 열 수 있어요',at:now});return}if((S.svCd[tm]||0)>now){S.fx.push({k:'msg',tm,txt:`항복 투표는 ${Math.ceil((S.svCd[tm]-now)/1000)}초 뒤에 다시 열 수 있어요`,at:now});return}S.sv[tm]={end:now+30000,by:players[u].n,v:{[u]:1}}}else sv.v[u]=e.v?1:0;checkSur(tm);return}
   if(e.t==='ult'){S.ug[u]=0;return}
   if(e.t==='lvl'){const i='QWER'.indexOf(e.k);if(i<0||S.sp[u]<=0)return;const mx=i===3?2:3;if(S.sl[u][i]>=mx)return;if(i===3&&now-S.t0<240000)return;S.sl[u][i]++;S.sp[u]--;return}
-  const inB=()=>meta.prac||dead||pos[u]&&(dist(pos[u].x,pos[u].y,L_().base[pTeam(u)].x,L_().base[pTeam(u)].y)<480||dist(pos[u].x,pos[u].y,L_().fount[pTeam(u)].x,L_().fount[pTeam(u)].y)<L_().fount[pTeam(u)].r+40);
+  const inB=()=>{if(meta.prac||dead)return true;const tm=pTeam(u),B=L_().base[tm],F=L_().fount[tm];const ok=p=>p&&isFinite(p.x)&&(dist(p.x,p.y,B.x,B.y)<650||dist(p.x,p.y,F.x,F.y)<F.r+200);return ok(pos[u])||(e.x!=null&&ok({x:+e.x,y:+e.y}))};/* 위치가 늦게 와도 사지게: 보낸 위치도 같이 확인 */
   if(e.t==='gacha'){if(!inB()||S.g[u]<GACHA_C||S.inv[u].length>=SLOTS)return;S.g[u]-=GACHA_C;const own=new Set(S.inv[u].map(itId));const r=Math.random();
     const pool=f=>Object.keys(ITEMS).filter(k=>!own.has(k)&&f(ITEMS[k]));let p=null,kind='';
     if(r<.01){p=pool(it=>it.u);kind='u'}else if(r<.20){p=pool(it=>!it.u&&it.c>=700);kind='h'}else if(r<.70){p=pool(it=>!it.u&&it.c<700);kind='n'}
@@ -2507,7 +2509,10 @@ function simStep(){if(!S||!meta||meta.st!=='play')return;
   /* 나갔거나 연결이 끊긴 친구는 필드에 서 있지 않게 우리 기지 뒤(회복 구역)로 옮겨 둬요 */
   {const nw=DB.now();if(!S.afkT||nw-S.afkT>1000){S.afkT=nw;for(const u in S.h){const p=players[u];if(!p||!p.t||u===DB.uid)continue;if(!(p.lf||nw-(p.hb||0)>8000))continue;const f=L_().fount[p.t];if(!f)continue;
     if(!pos[u]||dist(pos[u].x,pos[u].y,f.x,f.y)>f.r*.6){const fx=Math.round(f.x+(p.t==='R'?-20:20)),fy=Math.round(f.y);DB.set(R_('p/'+u),`${fx}|${fy}|0|0||`);pos[u]={x:fx,y:fy}}}}}
-  if(S.pauseFrom){const d=DB.now()-S.pauseFrom,f=S.pauseFrom;S.pauseFrom=0;shiftTs(S,d,f);DB.update(R_('meta'),{t0:(meta.t0||0)+d})}const pn=performance.now();const dt=Math.min(.1,(pn-simLast)/1000);simLast=pn;const now=DB.now();const el=now-S.t0;
+  if(S.pauseFrom){const d=DB.now()-S.pauseFrom,f=S.pauseFrom;S.pauseFrom=0;shiftTs(S,d,f);DB.update(R_('meta'),{t0:(meta.t0||0)+d})}const pn0=performance.now();let rem=Math.min(1.5,(pn0-simLast)/1000);simLast=pn0;
+  /* 방장 컴퓨터가 잠깐 멈춰도 미니언이 멈추지 않게, 밀린 시간을 0.1초씩 나눠서 다 계산해요 */
+  while(rem>1e-4&&S&&!S.ended){const d=Math.min(.1,rem);rem-=d;simCore(d)}}
+function simCore(dt){const pn=performance.now();const now=DB.now();const el=now-S.t0;
   for(const u in players)if(players[u].t&&players[u].h)ensurePl(u);
   if(el<0){return}
   // 시간마다 들어오는 코인과 스킬 포인트
