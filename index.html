@@ -168,7 +168,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.71';
+const VER='0.72';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -2676,7 +2676,7 @@ function toggleSet(){if(setOpen){setOpen=false;$('#setP')?.remove();return}setOp
 /* ===== 방장 컴퓨터의 경기 계산 ===== */
 let S=null,simT=null,pubT=null,simSubs=[],evSeen=new Set(),lastPub={},simLast=0,pos={};
 const FX_SHORT=new Set(['mr','ma','dotk','ts','heal','mslam']);
-const HOST_ONLY=['afkT','pm','mk','fb','pauseFrom','mo','mins','bf','lh','streak','dot','guardCd','rezCd','lastHit','ci','tAg','tCd','tTg','bacc','gt','ptMin','nid','wv','erupt','sup2','svCd','ended','bseen','pcast','ptc','pcd2','pcd3','fst','prg','tacc','isk'];
+const HOST_ONLY=['afkT','pm','mk','fb','pauseFrom','mo','mins','bf','lh','streak','dot','guardCd','rezCd','lastHit','ci','tAg','tCd','tTg','bacc','gt','ptMin','nid','wv','erupt','sup2','svCd','ended','bseen','pcast','ptc','pcd2','pcd3','fst','prg','tacc','isk','uLock'];
 function startSim(){if(simT||!meta||meta.st!=='play')return;
   const init=()=>({t0:meta.t0,tw:L_().towers.map(()=>TOWER_HP(NS())),bs:{R:BASE_HP(NS()),B:BASE_HP(NS())},h:{},g:{},inv:{},cs:{},sl:{},sp:{},ug:{},st:{},sh:{},kb:{},rs:{},ks:{},fx:[],kf:[],m:'',sup:{R:L_().lanes.map(()=>0),B:L_().lanes.map(()=>0)},ab:{},dk:{},pk:[],sv:{},xh:{}});
   S=null;evSeen=new Set();lastPub={};
@@ -2722,7 +2722,7 @@ function hostEv(e){const u=e.by;if(!isPl(u))return;ensurePl(u);const now=DB.now(
   if(e.t==='det'){const d=Math.min(400,+e.d||0);const vs=[];const me=pos[u];for(const [v,dt] of Object.entries(S.dot))if(dt.from===u&&dt.until>now&&!dt.aa&&!dt.burn&&me&&pos[v]&&dist(me.x,me.y,pos[v].x,pos[v].y)<=900){vs.push(v);delete S.dot[v];dmgHero(v,d,u,'s')}S.fx.push({k:'det',vs,at:now});return}
   if(e.t==='pk'){if(!S.pk.includes(e.id)){S.pk.push(String(e.id).slice(0,60));if(S.pk.length>40)S.pk.shift()}return}
   if(e.t==='sur'){const tm=pTeam(u);const sv=S.sv[tm];if(!sv||sv.end<=now){if(!e.open)return;if(now-S.t0<240000){S.fx.push({k:'msg',tm,txt:'항복 투표: 4분부터 가능',at:now});return}if((S.svCd[tm]||0)>now){S.fx.push({k:'msg',tm,txt:`항복 투표 재사용 대기 ${Math.ceil((S.svCd[tm]-now)/1000)}초`,at:now});return}S.sv[tm]={end:now+30000,by:players[u].n,v:{[u]:1}}}else sv.v[u]=e.v?1:0;checkSur(tm);return}
-  if(e.t==='ult'){S.ug[u]=0;return}
+  if(e.t==='ult'){S.ug[u]=0;/* 궁 쓰는 동안 넣은 딜로는 궁 게이지가 다시 차지 않아요 (볼트 궁처럼 오래 가는 궁이 스스로 게이지를 채우는 것 방지) */const R_s=HERO(u).R||{};(S.uLock=S.uLock||{})[u]=now+Math.max(1500,((R_s.dur||0)+(R_s.delay||0)+.5)*1000);return}
   if(e.t==='pc'){(S.pcast=S.pcast||{})[u]=now;if(HERO(u).id==='titan'){S.ptc=S.ptc||{};S.ptc[u]=(S.ptc[u]||0)+1;if(S.ptc[u]%3===0){S.sh[u]=[Math.round(maxHP(u)*.06),now+3000];S.fx.push({k:'pas',u,t:'titan',at:now})}}return}
   if(e.t==='lvl'){const i='QWER'.indexOf(e.k);if(i<0||S.sp[u]<=0)return;const mx=i===3?2:3;if(S.sl[u][i]>=mx)return;if(i===3&&now-S.t0<240000)return;S.sl[u][i]++;S.sp[u]--;return}
   const inB=()=>{if(meta.prac||dead)return true;const tm=pTeam(u),B=L_().base[tm],F=L_().fount[tm];const ok=p=>p&&isFinite(p.x)&&(dist(p.x,p.y,B.x,B.y)<650||dist(p.x,p.y,F.x,F.y)<F.r+200);return ok(pos[u])||(e.x!=null&&ok({x:+e.x,y:+e.y}))};/* 위치가 늦게 와도 사지게: 보낸 위치도 같이 확인 */
@@ -2760,7 +2760,7 @@ function dmgHero(v,d,from,kind,fx,ax,ay,mg){const now=DB.now();const h=S.h[v];if
   h[0]-=d;S.lastHit[v]=now;{const vh=HERO(v).id;if(vh==='terragon'||vh==='gome')(S.lht=S.lht||{})[v]=now;if(vh==='sena'&&h[0]>0&&h[0]<h[1]*.3&&!((S.pcd2||(S.pcd2={}))[v]>now)){S.pcd2[v]=now+90000;S.sh[v]=[Math.round(h[1]*.12),now+3000];S.fx.push({k:'pas',u:v,t:'sena',at:now})}
    if(vh==='iskal'&&kind==='a'&&isPl(from)&&!((S.pcd3||(S.pcd3={}))[from]>now)){S.pcd3[from]=now+3000;const fs=S.st[from]=S.st[from]||[0,0,0,0];fs[0]=Math.max(fs[1]>now?fs[0]:0,.15);fs[1]=Math.max(fs[1]||0,now+1000)}
    if(isPl(from)&&kind==='a'&&HERO(from).id==='marin'){const fh=S.h[from];if(fh&&fh[0]>0)fh[0]=Math.min(fh[1],fh[0]+fh[1]*.008)}}if(S.ks[v])S.ks[v].tk=(S.ks[v].tk||0)+d;
-  if(isPl(from)){S.ks[from].dh=(S.ks[from].dh||0)+d;(S.lh[v]=S.lh[v]||{})[from]=now;S.ug[from]=Math.min(100,(S.ug[from]||0)+d/15*(1+itemSum(S.inv[from],'ult')));
+  if(isPl(from)){S.ks[from].dh=(S.ks[from].dh||0)+d;(S.lh[v]=S.lh[v]||{})[from]=now;if(!(S.uLock&&S.uLock[from]>now))S.ug[from]=Math.min(100,(S.ug[from]||0)+d/15*(1+itemSum(S.inv[from],'ult')));
     const fi=S.inv[from]||[];{const fh=S.h[from];const hv=d*((kind==='s'?itemSum(fi,'sv'):0)+itemSum(fi,'omni'));if(hv>0&&fh&&!(fh[2]>now))fh[0]=Math.min(fh[1],fh[0]+hv)}if(kind==='a'){const ls=itemSum(fi,'ls');if(ls){const fh=S.h[from];fh[0]=Math.min(fh[1],fh[0]+d*ls)}if(itemSum(fi,'burn'))S.dot[v]={dps:20,until:now+2000,from,burn:1};if(itemSum(fi,'chill'))fx={...(fx||{}),slow:[.2,1]};
       const th=itemSum(inv,'thorn');if(th&&!HERO(from).aa.proj)dmgHero(from,d*th,v,'t')}}
   S.ug[v]=Math.min(100,(S.ug[v]||0)+d/20*(1+itemSum(inv,'ult')));
