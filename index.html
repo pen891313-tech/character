@@ -168,7 +168,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.68';
+const VER='0.70';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -359,7 +359,7 @@ Object.assign(HEROES,{
   E:{n:'꽃잎 회오리',t:'aoe',self:1,rad:170,d:95,cd:9,fx:{slow:[.3,1.2]}},
   R:{n:'매혹의 춤',t:'aoe',self:1,follow:1,ticks:4,iv:.5,rad:220,d:55,fx:{taunt:.6},desc:'2초 동안 춤추며 주변을 베고, 홀린 적들이 나에게 다가와요'}},
  gorin:{n:'고릴라 장군 고린',sn:'고린',role:'전사',ic:'🦍',c:'#343a40',c2:'#e03131',hat:'band',wpn:'fist',size:1.15,hp:1000,spd:245,aa:{d:75,cd:1,r:125},
-  Q:{n:'고릴라 펀치',t:'strike',range:220,d:100,fx:{kb:170},desc:'가까운 적 하나를 주먹으로 멀리 날려요'},
+  Q:{n:'고릴라 펀치',t:'strike',range:220,d:100,cd:7,fx:{kb:170},desc:'가까운 적 하나를 주먹으로 멀리 날려요'},
   W:{n:'바위 던지기',t:'proj',d:85,r:520,spd:850,w:32,cd:9,fx:{slow:[.35,1.5]}},
   E:{n:'정글 점프',t:'dash',dist:380,toCur:1,ghost:1,land:{rad:150,d:70},cd:12,desc:'마우스 자리로 뛰어올라 내려찍어요'},
   R:{n:'분노의 가슴치기',t:'aoe',self:1,rad:260,d:240,delay:.5,fx:{stun:1},desc:'가슴을 두드린 뒤 땅을 내려쳐 주변을 기절시켜요'}},
@@ -393,7 +393,7 @@ Object.assign(HEROES,{
   W:{n:'올가미',t:'proj',d:20,r:550,spd:1000,w:24,cd:13,fx:{pull:1},desc:'맞은 적을 끌어와요'},
   E:{n:'구르기',t:'dash',dist:260,cd:8},
   R:{n:'정오의 결투',t:'screen',delay:1.5,d:150,r:1000,desc:'1.5초 조준 뒤 화면 안의 적 모두 150'}},
- marin:{n:'파도 소년 마린',sn:'마린',role:'사수',ic:'🌊',c:'#fcc419',c2:'#339af0',hat:'rain',wpn:'water',size:.95,hp:800,spd:240,aa:{d:28,cd:.4,r:400,proj:1,ps:1000},
+ marin:{n:'파도 소년 마린',sn:'마린',role:'사수',ic:'🌊',c:'#fcc419',c2:'#339af0',hat:'rain',wpn:'water',size:.95,hp:800,spd:240,aa:{d:28,cd:.4,r:420,proj:1,ps:1000},
   Q:{n:'물대포',t:'proj',d:80,r:550,spd:1000,w:34,cd:8,fx:{kb:140}},
   W:{n:'물웅덩이',t:'zone',rad:130,range:500,dur:4,dps:0,fx:{slow:[.4,.6]},col:'#4dabf7',cd:11,desc:'4초 동안 밟은 적 40% 느려짐'},
   E:{n:'미끄럼',t:'dash',dist:300,cd:9},
@@ -512,7 +512,7 @@ const BAL={
 };
 for(const [id,o] of Object.entries(BAL))for(const [K,v] of Object.entries(o))Object.assign(HEROES[id][K],v);
 /* 역할 규칙: 근접은 긴 돌진기(320 이상), 원거리는 짧은 돌진(180)·이속·회피만 / 원거리 사거리는 수호탑(450)보다 짧게 */
-const RANGED_R={hawk:420,silva:410,van:400,dyna:390,jack:380,ignis:400,celia:390,voltar:400,chronos:390,rumi:390,sera:380,melody:390,gome:340,ein:380,flora:380,rei:380,marin:350,tarok:360};
+const RANGED_R={hawk:445,silva:440,van:430,dyna:430,jack:430,ignis:400,celia:390,voltar:400,chronos:390,rumi:390,sera:380,melody:390,gome:340,ein:380,flora:380,rei:410,marin:420,tarok:400};
 Object.assign(HEROES.hawk.E,{n:'위장 질주',t:'buff',dur:2.5,ms:.4,cd:12,desc:'2.5초 동안 40% 빨라짐',dist:undefined,toCur:undefined,ghost:undefined});
 Object.assign(HEROES.jack.E,{n:'구르기 회피',t:'buff',dur:.6,dr:1,ms:.5,cd:11,desc:'0.6초 동안 모든 공격을 피하고 빨라짐'});
 Object.assign(HEROES.melody.E,{n:'신나는 스텝',t:'buff',dur:2,ms:.45,cd:11,desc:'2초 동안 45% 빨라짐',dist:undefined,toCur:undefined,ghost:undefined});
