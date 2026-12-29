@@ -168,7 +168,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.70';
+const VER='0.71';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -1905,7 +1905,7 @@ function updateMe(dt){const now=performance.now();if(isDead()){myP.tgt=null;myP.
   if(myP.tgt&&!aliveEnt(myP.tgt))myP.tgt=null;
   if(st.noFight){if(myP.tgt){myP.tgt=null}}
   else if(!myP.tgt&&!myP.mv||myP.amove){const rng=st.rng+20;let best=null,bd=1e9;for(const e of enemyEnts()){if(e.mon&&!myP.amove)continue;const d=dist(myP.x,myP.y,e.x,e.y)-e.r;if(d<(myP.amove?350:rng)&&d<bd&&(!e.st||myP.amove||d<rng)){bd=d;best=e}}if(best&&(!myP.mv||myP.amove)){myP.tgt=best.id;if(myP.amove){myP.mv=null;myP.amove=0}}}
-  if(myP.tgt){const p=posOf(myP.tgt);const d=dist(myP.x,myP.y,p.x,p.y)-p.r-28*h.size;
+  if(myP.tgt){const p=posOf(myP.tgt);/* 포탑은 중심까지 거리로 재요: 원딜이 포탑 사거리(450) 밖에서 포탑을 때리지 못하게 */const strc=/^t:/.test(String(myP.tgt));const d=dist(myP.x,myP.y,p.x,p.y)-(strc?0:p.r)-28*h.size;
     if(d>st.rng*.95){goal=p}else{const cd=h.aa.cd/st.as*1000;if(!st.stun&&now-myP.aaAt>cd)doAttack(myP.tgt)}}
   else if(myP.mv){goal=myP.mv;if(dist(myP.x,myP.y,goal.x,goal.y)<8){myP.mv=null;goal=null}}
   if(goal&&st.spd>0){const d=dist(myP.x,myP.y,goal.x,goal.y)||1;const s=Math.min(d,st.spd*dt);myP.x+=(goal.x-myP.x)/d*s;myP.y+=(goal.y-myP.y)/d*s;myP.face=Math.atan2(goal.y-myP.y,goal.x-myP.x);collide(myP,28*h.size)}}
