@@ -108,11 +108,11 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 #specbar{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:30;background:#101626ee;border:1px solid #ffffff22;border-radius:12px;padding:6px 10px;display:flex;gap:6px;align-items:center;font-size:13px}
 #specbar button{min-height:30px;padding:2px 10px}#specpl{position:fixed;top:100px;right:8px;z-index:30;background:#101626ee;border:1px solid #ffffff22;border-radius:12px;padding:8px;width:240px}
 #pauseov{position:fixed;inset:0;z-index:25;display:grid;place-items:center;pointer-events:none}#pauseov div{background:#000a;padding:18px 28px;border-radius:16px;font-size:26px;font-weight:800;color:#fff}
-#ann{position:fixed;left:50%;top:17%;z-index:40;transform:translate(-50%,-10px) scale(.85);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:999px;background:radial-gradient(ellipse at center,#0d1220ee 40%,#0d122000 100%);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
-#ann.on{opacity:1;transform:translate(-50%,0) scale(1)}#ann .at{display:flex;flex-direction:column;align-items:flex-start}#ann b{font-size:34px;font-weight:900;letter-spacing:-.5px;line-height:1.15;color:#fff;-webkit-text-stroke:1px #0006}
-#ann small{font-size:15px;font-weight:700;color:#e9ecef;margin-top:2px}#ann.tR b{text-shadow:0 0 18px #ff4d4d,0 2px 0 #7a1010}#ann.tB b{text-shadow:0 0 18px #4dabf7,0 2px 0 #0b3c6e}
-#ann.lv2 b{text-shadow:none;font-size:44px;background:linear-gradient(180deg,#fff6bf,#ffd43b 60%,#f08c00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;filter:drop-shadow(0 0 12px #ffa94d)}
-#ann .af .face{width:64px;height:72px;border-radius:14px;box-shadow:0 0 0 3px #ffffff55}#ann.tR .af .face{box-shadow:0 0 0 3px #ff6b6b,0 0 22px #ff4d4d}#ann.tB .af .face{box-shadow:0 0 0 3px #4dabf7,0 0 22px #339af0}
+#ann{position:fixed;left:50%;top:76px;z-index:40;transform:translate(-50%,-10px) scale(.85);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:999px;background:radial-gradient(ellipse at center,#0d1220ee 40%,#0d122000 100%);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+#ann.on{opacity:1;transform:translate(-50%,0) scale(1)}#ann .at{display:flex;flex-direction:column;align-items:flex-start}#ann b{font-size:24px;font-weight:900;letter-spacing:-.5px;line-height:1.15;color:#fff;-webkit-text-stroke:1px #0006}
+#ann small{font-size:13px;font-weight:700;color:#e9ecef;margin-top:2px}#ann.tR b{text-shadow:0 0 18px #ff4d4d,0 2px 0 #7a1010}#ann.tB b{text-shadow:0 0 18px #4dabf7,0 2px 0 #0b3c6e}
+#ann.lv2 b{text-shadow:none;font-size:30px;background:linear-gradient(180deg,#fff6bf,#ffd43b 60%,#f08c00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;filter:drop-shadow(0 0 12px #ffa94d)}
+#ann .af .face{width:44px;height:50px;border-radius:14px;box-shadow:0 0 0 3px #ffffff55}#ann.tR .af .face{box-shadow:0 0 0 3px #ff6b6b,0 0 22px #ff4d4d}#ann.tB .af .face{box-shadow:0 0 0 3px #4dabf7,0 0 22px #339af0}
 .glass{margin:6px 0;padding:6px 10px;border-radius:10px;background:#ffd43b1f;border:1px solid #ffd43b66;font-size:13px}
 .fbl{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}.fbi{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:10px;padding:8px 10px;font-size:14px}
 #fbP select,#fbP textarea{background:#0d1220;color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:8px;font:inherit}
@@ -134,7 +134,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 #drkS{position:fixed;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font-size:15px;pointer-events:auto;z-index:6;text-shadow:0 1px 3px #000}
 #drkS .dR,#drkS .dB{min-width:20px;letter-spacing:1px}#drkS .dR{text-align:right}
 #drkS .dn{font:800 12px 'Noto Sans KR';color:#fff;padding:2px 9px;border-radius:99px;background:rgba(10,12,20,.7);border:1.5px solid var(--dc)}
-#drkb{position:fixed;top:92px;left:50%;transform:translate(-50%,-30px) scale(.9);opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;gap:14px;padding:12px 26px 12px 14px;border-radius:16px;
+#drkb{position:fixed;top:150px;left:50%;transform:translate(-50%,-30px) scale(.9);opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;gap:14px;padding:12px 26px 12px 14px;border-radius:16px;
  background:linear-gradient(100deg,rgba(12,14,24,.92),rgba(12,14,24,.82));border:2px solid var(--dc);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 34px var(--dc),inset 0 0 24px rgba(255,255,255,.04);transition:all .35s cubic-bezier(.2,1.4,.4,1)}
 #drkb.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #drkb .di{font-size:38px;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,var(--dc2),var(--dc));box-shadow:0 0 18px var(--dc);animation:drkp 1.2s ease-in-out infinite}
@@ -168,7 +168,7 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.67';
+const VER='0.68';
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
   authDomain: "practice2-48a0b.firebaseapp.com",
@@ -2639,18 +2639,21 @@ function openShop(){shopOpen=true;const p=document.createElement('div');p.classN
 function closeShop(){shopOpen=false;const p=$('#shopP');if(p)p.remove()}
 function paintShop(force){const p=$('#shopP');if(!p)return;const g=Math.floor(W_('g')||0),inv=myInv(),cs=W_('cs')||[];const key=[g,inv.join(),JSON.stringify(cs),shopTab,inBase()].join('|');if(!force&&p.dataset.k===key)return;p.dataset.k=key;
   const owned=new Set(inv.map(itId));const rec=recFor(myHero().id);let list=shopTab==='c'?Object.entries(CONS):shopTab==='g'?[]:Object.entries(ITEMS).filter(([id,it])=>it.t===shopTab&&!it.u);if(shopTab!=='c')list.sort((x,y)=>{const a=rec.indexOf(x[0]),b=rec.indexOf(y[0]);return (a<0?99:a)-(b<0?99:b)});const ib=inBase();
+  /* 돈이 1초마다 올라서 상점을 자주 다시 그려요: 스크롤 위치를 기억했다가 돌려놔요 */const scr=[p,...p.querySelectorAll('*')].map((e,k)=>e.scrollTop>0?[k,e.scrollTop]:null).filter(Boolean),wsy=scrollY;
   p.innerHTML=`<div class="card"><div class="row"><h2>상점 <span class="coins">🪙 ${g}</span></h2><button id="sx" style="flex:0 0 auto">닫기 (P)</button></div>
    ${ib?'':'<p style="color:var(--red)">기지 근처에서만 구매·판매·강화 가능 · 지금은 보기만 가능 (귀환: B)</p>'}
+   <h3 style="margin-top:4px">🎒 내 장비 (${inv.length}/${SLOTS})</h3>
+   <p class="mlab" style="margin:2px 0 6px">강화: 1강마다 효과 +${ENH_STEP*100}%, 최대 +${ENH_MAX} · 팔기: 산 값과 강화에 쓴 코인의 ${SELL_RATE*100}%를 돌려받아요</p>
+   <div class="shopg">${inv.map((x,i)=>{const id=itId(x),lv=itLv(x),it=ITEMS[id];const cost=lv<ENH_MAX?enhCost(id,lv):0;const back=Math.floor(itemSpent(x)*SELL_RATE);
+     return `<div class="it own ${itemGlow(x)==='u'?'uq':itemGlow(x)?'gl':''}"><b>${it.u?'🌈 ':''}${esc(it.n)}${lv?` <span class="enh">+${lv}</span>`:''}</b><small>${esc(it.d)}${lv?` · 효과 +${Math.round(lv*ENH_STEP*100)}%`:''}</small>${lv<ENH_MAX&&enhDiff(it,lv)?`<small style="display:block;color:#ffd43b">⬆ 강화하면: ${esc(enhDiff(it,lv))}</small>`:''}
+      <div class="row" style="gap:6px;margin-top:6px"><button data-enh="${i}" ${!ib||lv>=ENH_MAX||g<cost?'disabled':''}>${lv>=ENH_MAX?'최대 강화':`강화 +${lv+1} · ${cost}`}</button><button data-sell="${i}" ${ib?'':'disabled'}>팔기 +${back}</button></div></div>`}).join('')||'<span class="mlab">없음</span>'}</div>
+   <h3 style="margin-top:14px">사기</h3>
    <p class="mlab" style="margin:0 0 6px">⭐ 표시는 지금 영웅에게 잘 맞는 아이템이에요. 공격·방어 탭 둘 다 확인해 보세요.</p><div class="tabs"><button data-tab="a" class="${shopTab==='a'?'on':''}">⚔️ 공격 아이템</button><button data-tab="d" class="${shopTab==='d'?'on':''}">🛡️ 방어 아이템</button><button data-tab="s" class="${shopTab==='s'?'on':''}">✨ 특수</button><button data-tab="c" class="${shopTab==='c'?'on':''}">🧪 소모품</button><button data-tab="g" class="${shopTab==='g'?'on':''}">🎲 뽑기</button></div>
    ${shopTab==='g'?`<div class="gacha"><div class="gbox">🎁</div><div><b>랜덤 아이템 뽑기 · 🪙 ${GACHA_C}</b><small>유니크 1% · 고급(700 이상) 19% · 일반 50% · 꽝 30% (코인 150 돌려받기)<br>유니크는 뽑기에서만 나와요: ${UNIQUES.map(k=>esc(ITEMS[k].n)).join(', ')}<br>이미 가진 아이템은 안 나와요. 가방(${SLOTS}칸)에 빈칸이 있어야 해요.</small>
    <button id="gB" class="pri" ${!ib||g<GACHA_C||inv.length>=SLOTS?'disabled':''} style="margin-top:8px">🎲 뽑기!</button></div></div>
    <div class="shopg">${UNIQUES.map(k=>`<div class="it uq"><b>🌈 ${esc(ITEMS[k].n)}</b><small>${esc(ITEMS[k].d)}</small></div>`).join('')}</div>`:''}
-   <div class="shopg">${list.map(([id,it])=>{const own=shopTab!=='c'&&owned.has(id);const dis=!ib||g<it.c||own||(shopTab!=='c'&&inv.length>=SLOTS);return `<button class="it ${it.c>=700?'gl':''}" data-buy="${id}" ${dis?'disabled':''}><b>${rec.includes(id)?'<span class="rec">⭐ 추천</span> ':''}${esc(it.n)} <span class="pr">${it.c}</span></b><small>${esc(it.d)}</small>${own?'<small style="color:var(--ok)"> · 보유 중</small>':''}</button>`}).join('')}</div>
-   <h3 style="margin-top:12px">내 장비 (${inv.length}/${SLOTS})</h3>
-   <p class="mlab" style="margin:2px 0 6px">강화: 1강마다 효과 +${ENH_STEP*100}%, 최대 +${ENH_MAX} · 팔기: 산 값과 강화에 쓴 코인의 ${SELL_RATE*100}%를 돌려받아요</p>
-   <div class="shopg">${inv.map((x,i)=>{const id=itId(x),lv=itLv(x),it=ITEMS[id];const cost=lv<ENH_MAX?enhCost(id,lv):0;const back=Math.floor(itemSpent(x)*SELL_RATE);
-     return `<div class="it own ${itemGlow(x)==='u'?'uq':itemGlow(x)?'gl':''}"><b>${it.u?'🌈 ':''}${esc(it.n)}${lv?` <span class="enh">+${lv}</span>`:''}</b><small>${esc(it.d)}${lv?` · 효과 +${Math.round(lv*ENH_STEP*100)}%`:''}</small>${lv<ENH_MAX&&enhDiff(it,lv)?`<small style="display:block;color:#ffd43b">⬆ 강화하면: ${esc(enhDiff(it,lv))}</small>`:''}
-      <div class="row" style="gap:6px;margin-top:6px"><button data-enh="${i}" ${!ib||lv>=ENH_MAX||g<cost?'disabled':''}>${lv>=ENH_MAX?'최대 강화':`강화 +${lv+1} · ${cost}`}</button><button data-sell="${i}" ${ib?'':'disabled'}>팔기 +${back}</button></div></div>`}).join('')||'<span class="mlab">없음</span>'}</div></div>`;
+   <div class="shopg">${list.map(([id,it])=>{const own=shopTab!=='c'&&owned.has(id);const dis=!ib||g<it.c||own||(shopTab!=='c'&&inv.length>=SLOTS);return `<button class="it ${it.c>=700?'gl':''}" data-buy="${id}" ${dis?'disabled':''}><b>${rec.includes(id)?'<span class="rec">⭐ 추천</span> ':''}${esc(it.n)} <span class="pr">${it.c}</span></b><small>${esc(it.d)}</small>${own?'<small style="color:var(--ok)"> · 보유 중</small>':''}</button>`}).join('')}</div></div>`;
+  if(p.dataset.tb===shopTab){const all=[p,...p.querySelectorAll('*')];for(const [k,v] of scr)if(all[k])all[k].scrollTop=v;if(scrollY!==wsy)scrollTo(0,wsy)}p.dataset.tb=shopTab;
   if($('#gB'))$('#gB').onpointerdown=()=>{if($('#gB').disabled)return;$('#gB').disabled=true;ev({t:'gacha',x:myP.x,y:myP.y})};
   $('#sx').onclick=closeShop;$$('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;paintShop(true)});
   $$('[data-buy]').forEach(b=>b.onpointerdown=()=>{if(b.disabled)return;const nm=(ITEMS[b.dataset.buy]||CONS[b.dataset.buy]).n,g0=W_('g'),bid=DB.uid.slice(0,4)+Date.now().toString(36);const send=()=>ev(shopTab==='c'?{t:'buyc',c:b.dataset.buy,x:myP.x,y:myP.y,bid}:{t:'buy',it:b.dataset.buy,x:myP.x,y:myP.y,bid});send();b.disabled=true;toast(`${nm} 구매 중…`);
