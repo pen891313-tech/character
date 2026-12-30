@@ -169,14 +169,14 @@ tr.R td:first-child{border-left:4px solid var(--red)}tr.B td:first-child{border-
 <div id="toast"></div>
 <script type="module">
 /* ===== HERO CLASH · 우리 반 영웅 대전 ===== */
-const VER='0.76';
-const FIREBASE_CONFIG={
-  apiKey: "AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",
-  authDomain: "practice2-48a0b.firebaseapp.com",
-  databaseURL: "https://practice2-48a0b-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "practice2-48a0b",
-  appId: "1:202291377277:web:82e0f5f967dee7b5b42d14"
-};
+const VER='0.79';
+/* Firebase 서버 2개: 주소 뒤에 ?s=1 을 붙이면 1번(예전 practice2), 없거나 ?s=2 면 2번(practice-d3a7e)
+   한 서버 한도가 차면 학생들에게 다른 서버 주소만 알려주면 돼요. 같은 판은 같은 서버끼리만 보여요. */
+const FB_SERVERS={
+ 1:{apiKey:"AIzaSyCq48S_amX4xCoFUX__WCdyQh1J_rw8P2c",authDomain:"practice2-48a0b.firebaseapp.com",databaseURL:"https://practice2-48a0b-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"practice2-48a0b",storageBucket:"practice2-48a0b.firebasestorage.app",messagingSenderId:"202291377277",appId:"1:202291377277:web:82e0f5f967dee7b5b42d14"},
+ 2:{apiKey:"AIzaSyCRK_rfP2lg9C-n21MWJ8-ukUz7aPn10ic",authDomain:"practice-d3a7e.firebaseapp.com",databaseURL:"https://practice-d3a7e-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"practice-d3a7e",storageBucket:"practice-d3a7e.firebasestorage.app",messagingSenderId:"1094186242497",appId:"1:1094186242497:web:f5236dfe749d9376cd1f40"}};
+const FB_NO=(()=>{try{const s=new URLSearchParams(location.search).get('s');return FB_SERVERS[s]?+s:2}catch(e){return 2}})();
+const FIREBASE_CONFIG=FB_SERVERS[FB_NO];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search);
@@ -964,7 +964,7 @@ function home(){clearSubs();stopHost();stopGame();code=null;meta=null;players={}
    <button id="dexB" class="blue" style="width:100%;margin-top:8px">📖 영웅 도감 · 35명 모습과 스킬 보기</button>
    <div class="mlab" style="margin-top:14px">열려 있는 방</div><div class="rooms" id="rl"><div class="mlab">불러오는 중…</div></div>
    <div class="help" style="margin-top:12px">조작: 오른쪽 클릭 이동·공격 · <span class="kbd">Q</span><span class="kbd">W</span><span class="kbd">E</span> 스킬 · <span class="kbd">R</span> 궁극기 · <span class="kbd">D</span> 점멸 · <span class="kbd">B</span> 귀환 · <span class="kbd">P</span> 상점 · <span class="kbd">M</span> 큰 지도 · <span class="kbd">V</span> 위험 신호 · <span class="kbd">G</span> 도움 신호 · <span class="kbd">Tab</span> 점수판</div>
-   <div class="row" style="margin-top:8px"><span class="mlab">버전 ${VER}</span><button id="adm" style="background:transparent;color:var(--mute);min-height:30px;font-weight:400;flex:0 0 auto;white-space:nowrap">관리자</button></div></div></div>`);
+   <div class="row" style="margin-top:8px"><span class="mlab">버전 ${VER} · 서버 ${FB_NO}</span><button id="adm" style="background:transparent;color:var(--mute);min-height:30px;font-weight:400;flex:0 0 auto;white-space:nowrap">관리자</button></div></div></div>`);
   const nm=()=>{const v=cleanName($('#nm').value);if(!v){toast('이름 입력');$('#nm').focus();return null}myName=v;sessionStorage.setItem('tb-name',v);return v};
   $('#dexB').onclick=openDex;$('#fbB').onclick=openFb;makePortraits();
   $('#prB').onclick=async()=>{if(!nm())return;try{await createPractice()}catch(e){toast(why(e))}};
@@ -1154,9 +1154,11 @@ function stopHost(){hostTimer&&hostTimer.stop();hostTimer=null;stopSim()}
 async function hostTick(){if(!code||!meta)return;const n0=Date.now();if(hostTick.busy&&n0-hostTick.busy<6000)return;hostTick.busy=n0;try{await hostTick0()}finally{hostTick.busy=0}}
 const srvOk=async st=>{try{const sm=await Promise.race([DB.get(R_('meta')),new Promise((_,j)=>setTimeout(()=>j(0),3000))]);return !!sm&&sm.host===DB.uid&&sm.st===st}catch(e){return false}};
 async function hostTick0(){const now=DB.now();
-  // 방장이 6초 넘게 안 보이면, 남은 사람 중 첫 번째가 방장을 이어받아요
+  // 방장이 안 보이면(대기실 7초, 게임 중 15초), 남은 사람 중 첫 번째가 방장을 이어받아요
+  /* 게임 중에는 방장이 15초 넘게 안 보일 때만 넘겨받아요 (방장 컴퓨터가 잠깐 버벅여도 방장이 안 바뀌게) */
+  const HT=meta.st==='play'?15000:7000;
   const alive=Object.entries(players).filter(([u,p])=>now-(p.hb||0)<7000).map(([u])=>u).sort();
-  const hostOk=alive.includes(meta.host)||(HHB&&HHB.u===meta.host&&now-HHB.at<7000)||now-(onMeta.hs||0)<7000;
+  const hostOk=now-((players[meta.host]||{}).hb||0)<HT||(HHB&&HHB.u===meta.host&&now-HHB.at<HT)||now-(onMeta.hs||0)<HT;
   if(meta.host!==DB.uid&&!hostOk&&alive[0]===DB.uid&&!SPEC){await DB.tx(R_('meta/host'),cur=>cur===meta.host?DB.uid:undefined);return}
   if(!amHost()){if(typeof simT!=='undefined'&&simT)stopSim();return}
   if(!hostTick.hh||now-hostTick.hh>2000){hostTick.hh=now;DB.set(R_('hhb'),{u:DB.uid,at:now})}
@@ -1592,7 +1594,7 @@ function onPing(v){const now=DB.now();for(const [u,p] of Object.entries(v)){if(!
 function decodeMinions(s){if(s===decodeMinions.last)return;decodeMinions.last=s;const now=performance.now();const live=new Set();const age=netAge(world&&world.pt);
   for(let i=0;i+12<=s.length;i+=12){const id=parseInt(s.substr(i,3),36),tc=TYPEC.indexOf(s[i+3]),x=parseInt(s.substr(i+4,3),36),y=parseInt(s.substr(i+7,3),36),hp=parseInt(s.substr(i+10,2),36)*2;
     const tm=tc%2?'B':'R',type='mrc'[Math.floor(tc/2)%3],sup=tc>=6;live.add(id);let m=minions.get(id);
-    if(!m){m={id,x,y,px:x,py:y,tx:x,ty:y,t0:now,tm,type,sup,hp};minions.set(id,m)}else{m.px=m.x;m.py=m.y;m.tx=x;m.ty=y;m.t0=now;m.hp=hp}pushSnapT(m,now,x,y,age,190)
+    if(!m){m={id,x,y,px:x,py:y,tx:x,ty:y,t0:now,tm,type,sup,hp};minions.set(id,m)}else{m.px=m.x;m.py=m.y;m.tx=x;m.ty=y;m.t0=now;m.hp=hp}pushSnapT(m,now,x,y,age,360)
     m.mh=Math.round(MINI[type].hp*SC(NS())*(sup?1.5:1))}
   for(const [id,m] of minions)if(!live.has(id)){if(m.mesh){G.sc.remove(m.mesh);try{disposeObj(m.mesh)}catch(e){}}if(m.hp>0)burst(m.x,m.y,m.tm==='R'?'#ff8787':'#74c0fc',8);minions.delete(id)}}
 
@@ -2916,7 +2918,7 @@ function monStep(dt,now){for(let i=0;i<S.mo.length;i++){const m=S.mo[i];const T=
         else{S.fx.push({k:'ma',s:i,to:'h:'+m.tgt,at:now});dmgHero(m.tgt,dm,null,'a')}}}
     else{const d=dist(m.x,m.y,m.hx,m.hy);if(m.ret)m.hp=Math.min(m.mh,m.hp+m.mh*.5*dt);if(d>6){const s=Math.min(d,T.spd*(m.ret?2.2:1.5)*dt);m.x+=(m.hx-m.x)/d*s;m.y+=(m.hy-m.y)/d*s}else{m.ret=0;m.hp=Math.min(m.mh,m.hp+m.mh*.2*dt)}}}}
 function encMin(){let s='';for(const m of S.mins){const tc=(m.tm==='B'?1:0)+'mrc'.indexOf(m.type)*2+(m.sup?6:0);s+=(m.id%46656).toString(36).padStart(3,'0')+TYPEC[tc]+clamp(Math.round(m.x),0,46655).toString(36).padStart(3,'0')+clamp(Math.round(m.y),0,46655).toString(36).padStart(3,'0')+clamp(Math.round(Math.max(0,m.hp)/2),0,1295).toString(36).padStart(2,'0')}return s}
-function publish(){if(!S||simStep.hold||!amHost()||performance.now()-simLast>1500)return;S.sq=(S.sq||0)+1;let bk=false;{const nw=DB.now();if(nw-(publish.full||0)>4000){publish.full=nw;lastPub={};if(nw-(publish.bk||0)>10000){publish.bk=nw;bk=true}}}S.pt=DB.now()%1e8;S.hf=Math.round(loop.fr||0);{const nw=DB.now();S.dt={};for(const u in S.dot){const d=S.dot[u];if(d&&d.until>nw)S.dt[u]=[Math.round(d.until),d.burn?'b':'p']}}S.m=encMin();S.mon=S.mo.map(m=>[MON_LIST.indexOf(m.type),Math.round(m.x),Math.round(m.y),Math.max(0,Math.round(m.hp)),m.mh,m.dead?1:0]);const up={};for(const k in S){if(HOST_ONLY.includes(k))continue;const v=k==='h'?Object.fromEntries(Object.entries(S.h).map(([u,a])=>[u,[Math.round(a[0]),a[1],a[2],a[3]]])):k==='tw'?S.tw.map(Math.round):k==='bs'?{R:Math.round(S.bs.R),B:Math.round(S.bs.B)}:k==='ks'?Object.fromEntries(Object.entries(S.ks).map(([u,s])=>[u,{...s,dh:Math.round(s.dh||0),ds:Math.round(s.ds||0)}])):k==='ug'?Object.fromEntries(Object.entries(S.ug).map(([u,v])=>[u,Math.floor(v)])):k==='g'?Object.fromEntries(Object.entries(S.g).map(([u,v])=>[u,Math.floor(v)])):S[k];
+function publish(){if(!S||simStep.hold||!amHost()||performance.now()-simLast>1500)return;S.sq=(S.sq||0)+1;let bk=false;{const nw=DB.now();if(nw-(publish.full||0)>12000){publish.full=nw;lastPub={};bk=true}}S.pt=DB.now()%1e8;S.hf=Math.round((loop.fr||0)/5)*5;{const nw=DB.now();S.dt={};for(const u in S.dot){const d=S.dot[u];if(d&&d.until>nw)S.dt[u]=[Math.round(d.until),d.burn?'b':'p']}}S.m=encMin();S.mon=S.mo.map(m=>[MON_LIST.indexOf(m.type),Math.round(m.x),Math.round(m.y),Math.max(0,Math.round(m.hp)),m.mh,m.dead?1:0]);const up={};/* 데이터 아끼기: 미니언·몬스터 위치는 0.32초마다(화면에서는 부드럽게 이어 그려요) */const slow=S.sq%2===1;for(const k in S){if(HOST_ONLY.includes(k))continue;if(slow&&(k==='m'||k==='mon')&&lastPub[k]!=null)continue;const v=k==='h'?Object.fromEntries(Object.entries(S.h).map(([u,a])=>[u,[Math.round(a[0]),a[1],a[2],a[3]]])):k==='tw'?S.tw.map(Math.round):k==='bs'?{R:Math.round(S.bs.R),B:Math.round(S.bs.B)}:k==='ks'?Object.fromEntries(Object.entries(S.ks).map(([u,s])=>[u,{...s,dh:Math.round(s.dh||0),ds:Math.round(s.ds||0)}])):k==='ug'?Object.fromEntries(Object.entries(S.ug).map(([u,v])=>[u,Math.floor(v)])):k==='g'?Object.fromEntries(Object.entries(S.g).map(([u,v])=>[u,Math.floor(v)])):S[k];
     const j=JSON.stringify(v);if(lastPub[k]!==j){lastPub[k]=j;up[k]=v}}if(Object.keys(up).length)DB.update(R_('world'),up);/* 10초마다 판 전체 백업 */if(bk)DB.set(R_('wbk'),up)}
 async function endMatch(w,why){if(!S||S.ended)return;S.ended=1;publish();const stats={};for(const [u,p] of Object.entries(players)){const s=S.ks[u]||{};stats[u]={n:p.n,t:p.t,h:p.h,k:s.k||0,d:s.d||0,a:s.a||0,dh:Math.round(s.dh||0),ds:Math.round(s.ds||0),g:Math.round(s.g||0),tk:Math.round(s.tk||0),hl:Math.round(s.hl||0),dg:s.dg||0,gd:Math.round(s.g||0)}}
   stopSim();await DB.update(R_('meta'),{st:'end',win:w,why,stats});
